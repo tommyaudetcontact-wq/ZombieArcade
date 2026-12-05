@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {angleDelta,aimFromOrientation,hitTarget} from './dist/core.mjs';
+assert.equal(angleDelta(1,359),2);
+assert.equal(angleDelta(359,1),-2);
+for(const raw of [{alpha:0,beta:45},{alpha:359,beta:-20}])assert.deepEqual(aimFromOrientation(raw,raw),{x:.5,y:.5});
+assert.ok(aimFromOrientation({alpha:1,beta:0},{alpha:359,beta:0}).x>.4);
+assert.deepEqual(aimFromOrientation({alpha:100,beta:100},{alpha:0,beta:0}),{x:0,y:0});
+const z={x:.5,y:.5,sizeX:.05,sizeY:.1};
+assert.equal(hitTarget(z,.5,.5),2);
+assert.equal(hitTarget(z,.5,.58),1);
+assert.equal(hitTarget(z,.8,.5),0);
+console.log('8 vérifications réussies : recalibration, angles, limites et collisions.');
