@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {WEAPONS,DropDirector,activeWeapon,inBlast,menuTargetAt,PLAYER_COLORS} from './dist/weapons.mjs';
+import {run,sandbox,setNow} from './controller-test.mjs';
+const director=new DropDirector();
+for(let i=0;i<11;i++)assert.equal(director.onKill(100,false,()=>0),null,'no drop before twelve eliminations');
+assert.equal(director.onKill(100,false,()=>0),'rapid');
+for(let i=0;i<50;i++)assert.equal(director.onKill(110,false,()=>0),null,'45-second global cooldown');
+assert.equal(director.onKill(150,true,()=>0),null,'no drop while an existing bonus is available/active');
+assert.equal(director.onKill(150,false,()=>.9),null,'normal high random roll must not drop');
+assert.equal(director.onKill(150,false,()=>0),'rapid');
+assert.equal(activeWeapon({power:'minigun',powerUntil:10},9),WEAPONS.minigun);
+assert.equal(activeWeapon({power:'minigun',powerUntil:10},10),WEAPONS.pistol);
+assert.equal(inBlast({x:.5,y:.5,size:.1},.5,.5,.3,.34),true);
+assert.equal(inBlast({x:.9,y:.9,size:.1},.1,.1,.3,.34),false);
+assert.equal(PLAYER_COLORS[0],'#168dff');assert.equal(new Set(PLAYER_COLORS).size,4);
+const target={};assert.equal(menuTargetAt([{element:target,visible:true,disabled:false,rect:{left:10,right:100,top:10,bottom:80}}],50,50),target);
+assert.equal(menuTargetAt([{element:target,visible:false,disabled:false,rect:{left:10,right:100,top:10,bottom:80}}],50,50),null);
+// Exercise real host shooting code, not a duplicate implementation.
+setNow(10000);run("phase='playing';paused=false;players=[newPlayer('test')];players[0].slot=0;players[0].lastShot=-1000;players[0].power='shotgun';players[0].powerUntil=20;players[0].ammo=0;gameTime=1;zombies=[{x:.5,y:.5,size:.1,depth:.5,hp:3,seed:1},{x:.54,y:.52,size:.1,depth:.5,hp:3,seed:2}];shoot(players[0])");
+assert.equal(run('zombies.length'),0,'shotgun clears multiple targets');
+assert.equal(run('players[0].ammo'),0,'infinite weapons consume no ammo');
+assert.equal(run('corpses.length'),2,'power-weapon kills retain ragdolls');
+setNow(11000);run("players[0].power='grenade';players[0].lastShot=-1000;zombies=[{x:.5,y:.5,size:.1,depth:.5,hp:8,seed:1},{x:.7,y:.5,size:.1,depth:.5,hp:8,seed:2},{x:.95,y:.9,size:.1,depth:.5,hp:8,seed:3}];shoot(players[0])");
+assert.equal(run('projectiles.length'),1,'grenade launches instead of an instant hitscan');
+run('detonate(projectiles.pop())');assert.equal(run('zombies.length'),1,'grenade kills enemies in radius and spares distant enemies');
+run("pickups=[{x:.5,y:.5,type:'minigun',until:30}];players[0].lastShot=-1000;shoot(players[0])");
+assert.equal(run('players[0].power'),'minigun');assert.equal(run('pickups.length'),0,'shooting pickup equips once');
+// Menu activation is restricted to J1, without spending ammunition.
+let clicks=0;const button={disabled:false,getClientRects:()=>[{}],getBoundingClientRect:()=>({left:500,right:700,top:300,bottom:500}),click:()=>clicks++};
+sandbox.document.querySelectorAll=()=>[button];setNow(20000);
+run("phase='lobby';players[0].x=.5;players[0].y=.5;players[0].slot=1;shoot(players[0])");assert.equal(clicks,0);
+run('players[0].slot=0;shoot(players[0])');assert.equal(clicks,1);
+run('shoot(players[0])');assert.equal(clicks,1,'held fire does not rapidly repeat a menu click');
+console.log('Bonus : rareté, temporisation, expiration, dégâts de zone, grenades, récupération et menus J1 : OK.');

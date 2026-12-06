@@ -11,13 +11,23 @@ Les événements d’orientation utilisent la fusion des capteurs fournie par le
 
 Les zombies sont projetés à chaque impact. À leur élimination, une physique ragdoll 2D à articulations et collision au sol prend le relais à pas fixe de 120 Hz. Les corps restent trois secondes de jeu avant disparition. Le rendu est cartoon, sans sang.
 
+## Bonus rares, thèmes et menus
+
+Tir turbo (16 s), lance-flammes (11 s), méga shotgun (13 s), minigun (12 s) et lance-grenades (11 s) : tous ont des munitions infinies pendant leur durée. Les grenades sont de vrais projectiles temporisés à dégâts de zone; le shotgun et le feu touchent plusieurs cibles. Tirer sur une capsule pour la récupérer. Elle disparaît après 16 secondes si personne ne la récupère.
+
+Apparition : chance de 4,5 % à chaque élimination éligible, au moins douze éliminations entre deux capsules, délai global de 45 secondes; aucun nouveau bonus si une capsule ou une arme bonus est déjà active. Pas de bonus garanti à chaque vague. Les durées utilisent le temps de jeu et s’arrêtent pendant la pause.
+
+Trois ambiances : Quartier cartoon, Bunker et Station orbitale. Choix conservé localement sur le grand écran et transmis aux téléphones. Images originales générées et utilisées pour les personnages 2D articulés : détails dans `dist/assets/ART-DIRECTION.md`.
+
+Le joueur 1 peut choisir un thème, démarrer, mettre en pause, reprendre et relancer en visant les boutons de la télé et en tirant. Les autres joueurs ne peuvent pas activer ces menus. Le bouton visé se surligne; les sélections ont une temporisation de 700 ms. Les viseurs sont bleu, rose, violet et orange, avec contour noir et blanc.
+
 ## Réseau et limites
 PeerJS 1.5.5 utilise son service public de signalisation et WebRTC pour les commandes directes. Internet requis pour la mise en relation; aucun serveur TURN dédié n’est fourni. Certains réseaux isolés ou restrictifs peuvent empêcher la connexion : essayer le même Wi-Fi sans isolation des clients. Ne pas fermer la page de la télé. Reconnexion du téléphone possible avec le bouton dédié; recharger la télé crée une nouvelle partie. Maximum 4 identités par salle, les places des téléphones déconnectés sont réservées jusqu’à la prochaine salle. Aucun compte joueur ni score durable.
 
 La version GitHub Pages est publique : https://tommyaudetcontact-wq.github.io/ZombieArcade/ . Créer une salle depuis cette adresse puis scanner son QR. Sur télé sans navigateur WebRTC, utiliser un ordinateur HDMI. HTTPS nécessaire pour les capteurs; calibration relative, dérive possible, pas de suivi optique de l’écran. Capteurs physiques Pixel/Motorola et télé non vérifiés sur matériel réel.
 
 ## Validation
-`node test.mjs`, `node controller-test.mjs`, `node ragdoll-test.mjs` et `node --check dist/app.js`. Vérifications des angles et quaternions, tir maintenu et arrêt, recalibration sans tir, capteurs périmés, gravité/articulations, maintien du corps trois secondes et stabilité à 30/120 Hz. Tests navigateur de la présentation et des salles; matériel physique non disponible.
+`node test.mjs`, `node controller-test.mjs`, `node ragdoll-test.mjs`, `node powerups-test.mjs` et `node --check dist/app.js`. Vérifications des angles/quaternions, tir maintenu et arrêt, recalibration sans tir, capteurs périmés, ragdoll de trois secondes, stabilité à 30/120 Hz, rareté des bonus, dégâts de zone, grenades, récupération et restriction des menus au joueur 1. Tests navigateur : présentation des trois thèmes et sélection de thème/démarrage/pause par un contrôleur connecté via WebRTC. Matériel physique non disponible.
 
 ## Aperçu local
 `python -m http.server 8765 --directory dist`. Localhost sur ordinateur seulement; pour les téléphones employer le site HTTPS déployé.

@@ -3,11 +3,15 @@ import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import assert from 'node:assert/strict';
 import * as core from './dist/core.mjs';
+import * as weapons from './dist/weapons.mjs';
+import * as themes from './dist/themes.mjs';
+import * as ragdoll from './dist/ragdoll.mjs';
 let now=1000,timerId=0;const timers=new Map(),events={},sent=[];
-const classes=()=>({add(){},remove(){},toggle(){}});
+const classes=()=>({add(){},remove(){},toggle(){},contains(){return false}});
 const elements=new Map();
-function el(id){if(!elements.has(id))elements.set(id,{style:{setProperty(){}},classList:classes(),value:'1',textContent:'',disabled:false,addEventListener(type,fn){this[type]=fn},setPointerCapture(){},replaceChildren(){},append(){},getContext(){return {setTransform(){}}}});return elements.get(id)}
-const sandbox={...core,console,crypto:webcrypto,sessionStorage:{},performance:{now:()=>now},innerWidth:1200,innerHeight:800,devicePixelRatio:1,isSecureContext:true,URLSearchParams,URL,location:{search:'',href:'https://example.com/game/'},document:{getElementById:el,body:{classList:classes()},hidden:false,createElement:()=>el(Math.random())},navigator:{vibrate(){}},window:{DeviceOrientationEvent:function(){},DeviceMotionEvent:function(){}},addEventListener:(type,fn)=>events[type]=fn,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(fn){const id=++timerId;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},scenery(){},zombie(){},star(){},blaster(){},assert,sent};
+function el(id){if(!elements.has(id))elements.set(id,{dataset:{},setAttribute(){},style:{setProperty(){}},classList:classes(),value:'1',textContent:'',disabled:false,addEventListener(type,fn){this[type]=fn},setPointerCapture(){},replaceChildren(){},append(){},getContext(){return {setTransform(){}}}});return elements.get(id)}
+const sandbox={...core,...weapons,...themes,...ragdoll,console,crypto:webcrypto,sessionStorage:{},performance:{now:()=>now},innerWidth:1200,innerHeight:800,devicePixelRatio:1,isSecureContext:true,URLSearchParams,URL,location:{search:'',href:'https://example.com/game/'},document:{querySelectorAll:()=>[],getElementById:el,body:{dataset:{},classList:classes()},hidden:false,createElement:()=>el(Math.random())},navigator:{vibrate(){}},window:{DeviceOrientationEvent:function(){},DeviceMotionEvent:function(){}},addEventListener:(type,fn)=>events[type]=fn,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(fn){const id=++timerId;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},scenery(){},zombie(){},star(){},blaster(){},assert,sent};
+sandbox.spriteRagdollJoints=()=>undefined;
 vm.createContext(sandbox);
 const source=fs.readFileSync(new URL('./dist/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 vm.runInContext(source,sandbox);
@@ -37,3 +41,5 @@ assert.equal(timers.size,0,'stale sensor cannot shoot');
 events.deviceorientation({alpha:45,beta:35,gamma:10});el('controller').onpointerdown(screen);
 events.blur();assert.equal(timers.size,0,'losing focus stops held fire');
 console.log('Manette : tir maintenu, relâchement, visée, recalibration sans tir, boutons exclus et arrêt de sécurité : OK.');
+export {run,sandbox,el};
+export const setNow=value=>now=value;
