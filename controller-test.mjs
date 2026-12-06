@@ -29,6 +29,7 @@ assert.equal(sent.filter(d=>d.type==='fire').length,2,'holding screen repeats fi
 events.deviceorientation({alpha:45,beta:35,gamma:10});
 const calibratedAim=run('({...aim})');assert.notEqual(calibratedAim.x,.5,'orientation must change aim');
 el('controller').pointerup({pointerId:1});assert.equal(timers.size,0,'release stops all fire');
+assert.equal(sent.at(-1).type,'fire-stop','release explicitly tells the host to stop continuous sounds');
 el('controller').onpointerdown(screen);
 el('calibrate').onpointerdown({preventDefault(){},stopPropagation(){}});
 assert.equal(timers.size,0,'recalibration interrupts held fire');

@@ -5,3 +5,17 @@
 Utilisation : arme standard (munitions infinies par défaut) et bonus Tir turbo. Le son est joué sur le grand écran lorsque le bouton Son est activé. Les tirs simultanés utilisent des voix indépendantes; le fichier est décodé une seule fois. Le niveau de lecture est réduit et un compresseur limite les accumulations.
 
 SHA-256 : `1f0c2a92dddd76c63f07d617def63d61e76f10ffb4c49660f817b7357b21df0c`.
+
+## Lance-flammes
+
+Source utilisateur : `freesound_community-084303_hq-flamethrower-87072.mp3`, conservée dans `flamethrower-source.mp3`. Boucle PCM : `flamethrower-loop.wav`. Source de 1,3061 s, boucle de 1,2262 s; retrait du début presque silencieux et jonction croisée de 40 ms. Analyse en fenêtres de 10 ms, seuil de −36,67 dBFS, suppression des plages silencieuses de 50 ms ou plus. Mesures dans `flamethrower-processing.json`.
+
+Une source Web Audio en boucle par joueur reste active pendant le tir maintenu, sans redémarrage à chaque message réseau. Elle s’arrête au relâchement avec un fondu de 25 ms, ainsi qu’à la pause, à l’expiration du bonus ou à la déconnexion. Une absence de tir supérieure à 250 ms arrête la boucle de secours.
+
+## Lance-grenades
+
+`grenade-launch.mp3` : copie du fichier fourni `freesound_community-bottle-pop-45531.mp3`, joué au lancement. `grenade-explosion.mp3` : copie du fichier fourni `daviddumaisaudio-grenade-explosion-14-190266.mp3`, joué à la détonation après le trajet de la grenade.
+
+## Shotgun
+
+Source utilisateur : `freesound_community-080902_shotgun-39753.mp3`, conservée dans `shotgun-source.mp3`. `shotgun.wav` retire 43 ms de silence initial; le coup et sa fin sont conservés. Micro-fondu d’entrée de 1 ms. Mesures dans `shotgun-processing.json`.

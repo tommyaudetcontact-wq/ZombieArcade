@@ -1,0 +1,16 @@
+{
+  "sample_rate": 22050,
+  "channels": 1,
+  "source_seconds": 1.3061,
+  "loop_seconds": 1.2262,
+  "threshold_dbfs": -36.67,
+  "kept_segments_seconds": [
+    [
+      0.04,
+      1.306
+    ]
+  ],
+  "seam_crossfade_ms": 40.0,
+  "loop_boundary_jump": 0.010286480188369751,
+  "peak": 0.929400622844696
+}
