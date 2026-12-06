@@ -1,13 +1,14 @@
-import {clamp,orientationQuaternion,aimFromQuaternion,integrateGyro,hitTarget} from './core.mjs?v=6';
-import {scenery,zombie,star,blaster} from './art.mjs?v=6';
-import {createRagdoll,advanceRagdoll,drawRagdoll} from './ragdoll.mjs?v=6';
-import {WEAPONS,PICKUPS,PLAYER_COLORS,activeWeapon,inBlast,DropDirector,menuTargetAt} from './weapons.mjs?v=6';
-import {THEMES,themeScenery,armoredZombie,drawCursor} from './themes.mjs?v=6';
-import {drawSpriteEnemy,drawSpriteCorpse,spriteRagdollJoints} from './sprite-models.mjs?v=6';
+import {ShotAudio} from './shot-audio.mjs?v=7';
+import {clamp,orientationQuaternion,aimFromQuaternion,integrateGyro,hitTarget} from './core.mjs?v=7';
+import {scenery,zombie,star,blaster} from './art.mjs?v=7';
+import {createRagdoll,advanceRagdoll,drawRagdoll} from './ragdoll.mjs?v=7';
+import {WEAPONS,PICKUPS,PLAYER_COLORS,activeWeapon,inBlast,DropDirector,menuTargetAt} from './weapons.mjs?v=7';
+import {THEMES,themeScenery,armoredZombie,drawCursor} from './themes.mjs?v=7';
+import {drawSpriteEnemy,drawSpriteCorpse,spriteRagdollJoints} from './sprite-models.mjs?v=7';
 const $=id=>document.getElementById(id),colors=PLAYER_COLORS;
 const canvas=$('world'),ctx=canvas.getContext('2d'),aimCanvas=$('aimOverlay'),aimCtx=aimCanvas.getContext('2d');let W=0,H=0,t=0,last=performance.now();
 function resize(){W=innerWidth;H=innerHeight;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);aimCanvas.width=canvas.width;aimCanvas.height=canvas.height;aimCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',resize);resize();
-let peer,connection,room='',host=false,local=false,phase='home',players=[],zombies=[],particles=[],traces=[],wave=0,kills=0,health=100,spawnLeft=0,spawnTimer=0,intermission=0,paused=false,sound=false,audio;
+let peer,connection,room='',host=false,local=false,phase='home',players=[],zombies=[],particles=[],traces=[],wave=0,kills=0,health=100,spawnLeft=0,spawnTimer=0,intermission=0,paused=false,sound=false,audio,shotAudio;
 let aim={x:.5,y:.5},raw=null,base=null,sensors=false,sensorTime=0,calibrated=false,noticeTimer,netTimer,joinTimer;
 let currentQ=null,baseQ=null,gyroQ=[0,0,0,1],orientationTime=0,motionTime=0,fireTimer=null,firePointer=null,screenLock=null;
 const pops=[];let corpses=[],pickups=[],projectiles=[],effects=[],gameTime=0,dropDirector=new DropDirector(),theme='family',menuHover=null,mouseHeld=false;let teamPower={type:null,until:0};
@@ -17,7 +18,8 @@ let identity;try{identity=sessionStorage.dlIdentity||(sessionStorage.dlIdentity=
 function notice(s){$('notice').textContent=s;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',4500)}
 function show(id){for(const n of ['home','lobby','hud','controller','ending'])$(n).classList.toggle('hidden',n!==id)}
 function tone(freq=120,duration=.08){if(!sound)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(35,audio.currentTime+duration);g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch{}}
-$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Son : '+(sound?'on':'off');tone()};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Son : '+(sound?'on':'off');if(sound){shotAudio||=new ShotAudio(new URL('./assets/audio/standard-gunshot.mp3',location.href).href);shotAudio.setEnabled(true).catch(()=>notice('Le son de tir ne peut pas être chargé. Réessayez le bouton Son.'))}else shotAudio?.setEnabled(false);tone()};
+function playWeaponSound(w,p){if(!sound)return;if(w===WEAPONS.pistol||w===WEAPONS.rapid){if(!shotAudio?.play())tone(180,.055)}else tone(p.power==='flame'?80:p.power==='minigun'?130:180,.055)}
 $('fullscreen').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>notice('Plein écran indisponible dans ce navigateur.'));
 function newPlayer(id,conn=null){let slot=colors.findIndex((_,i)=>!players.some(p=>p.slot===i));return {id,conn,slot,x:.5,y:.5,score:0,lastShot:0,connected:true,calibrated:false,power:teamPower.until>gameTime?teamPower.type:null,powerUntil:teamPower.until>gameTime?teamPower.until:0,lastMenuShot:-1000}}
 function roster(){ $('players').replaceChildren();for(let i=0;i<4;i++){const p=players.find(p=>p.slot===i),el=document.createElement('div');el.className='player';el.style.borderColor=colors[i];el.textContent='';const label=document.createElement('b');label.textContent='J'+(i+1);el.append(label,document.createTextNode(p?(p.connected?(p.calibrated?'Prêt !':'À calibrer'):'Déconnecté'):'Place libre'));$('players').append(el)}$('start').disabled=!players.some(p=>p.connected)}
@@ -111,7 +113,7 @@ function damageZombie(z,p,damage,head=false,blast=false){if(z.hp<=0||!zombies.in
 }
 function detonate(g){effects.push({kind:'blast',x:g.x,y:g.y,life:.65,maxLife:.65,color:WEAPONS.grenade.color});tone(60,.2);for(const z of [...zombies])if(inBlast(z,g.x,g.y,.3,.34))damageZombie(z,g.player,12,false,true)}
 function shoot(p){if(tryMenuShot(p))return;if(phase!=='playing'||paused)return;const now=performance.now(),w=activeWeapon(p,gameTime);if(now-p.lastShot<w.interval*1000)return;
- p.lastShot=now;tone(p.power==='flame'?80:p.power==='minigun'?130:180,.055);
+ p.lastShot=now;playWeaponSound(w,p);
  const drop=pickups.find(d=>Math.hypot((p.x-d.x)*W,(p.y-d.y)*H)<Math.max(36,Math.min(W,H)*.055));if(drop){awardPower(p,drop);return}
  const kind=w===WEAPONS.pistol?'pistol':p.power;
  if(kind==='grenade'){projectiles.push({x:p.x,y:p.y,player:p,age:0,duration:.34});status(p);return}
