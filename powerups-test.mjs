@@ -32,3 +32,10 @@ run("phase='lobby';players[0].x=.5;players[0].y=.5;players[0].slot=1;shoot(playe
 run('players[0].slot=0;shoot(players[0])');assert.equal(clicks,1);
 run('shoot(players[0])');assert.equal(clicks,1,'held fire does not rapidly repeat a menu click');
 console.log('Bonus : rareté, temporisation, expiration, dégâts de zone, grenades, récupération et menus J1 : OK.');
+sandbox.document.querySelectorAll=()=>[];
+run("phase='playing';paused=false;players=[newPlayer('infinite-base')];zombies=[];pickups=[];traces=[];players[0].lastShot=-1000;");
+for(let i=0;i<60;i++){setNow(30000+i*200);run('shoot(players[0])')}
+assert.equal(run('traces.length'),60,'base weapon fires sixty times without any reload');
+assert.equal(WEAPONS.pistol.infinite,true);
+assert.equal(run("'reloadAt' in players[0]"),false,'reload state is removed');
+console.log('Arme de base : 60 tirs consécutifs sans limite de balles ni rechargement : OK.');

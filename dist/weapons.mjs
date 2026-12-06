@@ -1,6 +1,6 @@
 export const PLAYER_COLORS=['#168dff','#ff45a0','#a16bff','#ff8733'];
 export const WEAPONS={
- pistol:{name:'Blaster',symbol:'',interval:.175,damage:1,infinite:false,color:'#e49b76'},
+ pistol:{name:'Blaster',symbol:'',interval:.175,damage:1,infinite:true,color:'#e49b76'},
  rapid:{name:'Tir turbo',symbol:'∞',interval:.085,damage:2,infinite:true,duration:16,color:'#45bfff'},
  flame:{name:'Lance-flammes',symbol:'F',interval:.1,damage:1.3,infinite:true,duration:11,color:'#ff813f',radiusX:.12,radiusY:.18},
  shotgun:{name:'Méga shotgun',symbol:'SG',interval:.36,damage:6,infinite:true,duration:13,color:'#e970e8',radiusX:.12,radiusY:.15},

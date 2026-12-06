@@ -5,7 +5,7 @@ Jeu d’arcade coopératif web, 1 à 4 joueurs. Sources statiques dans dist/.
 ## Jouer
 Ouvrir le site sur l’écran principal, créer une salle, scanner son QR avec chaque téléphone. Sur le téléphone, toucher « Activer ma manette », pointer le haut du téléphone vers le centre de la télé et toucher « Recalibrer » en bas à droite. Démarrer la vague sur la télé.
 
-La visée vient uniquement des mouvements du téléphone. Garder le doigt sur la surface de l’écran pour tirer en continu; le relâcher arrête les tirs. Le bouton inférieur droit recale le centre sans tirer et interrompt une rafale en cours. Rechargement automatique; sensibilité et reconnexion dans Réglages. Aucun déplacement du viseur au toucher. Entraînement sur ordinateur : souris + R pour recharger.
+La visée vient uniquement des mouvements du téléphone. Garder le doigt sur la surface de l’écran pour tirer en continu; le relâcher arrête les tirs. Le bouton inférieur droit recale le centre sans tirer et interrompt une rafale en cours. Munitions infinies dès le départ, sans aucun rechargement; sensibilité et reconnexion dans Réglages. Aucun déplacement du viseur au toucher. Entraînement sur ordinateur : souris, clic maintenu pour tirer.
 
 Les événements d’orientation utilisent la fusion des capteurs fournie par le navigateur. La visée relative utilise des quaternions sur trois axes. Si l’orientation fusionnée est indisponible mais le gyroscope est accessible, les vitesses angulaires sont intégrées. Dans ce mode une dérive est possible : recalibrer au besoin. Le tir s’arrête si les capteurs ne répondent plus, si la page perd le focus ou si le contact est annulé.
 
