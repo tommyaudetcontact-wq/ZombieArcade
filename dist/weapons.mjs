@@ -1,4 +1,5 @@
 export const PLAYER_COLORS=['#168dff','#ff45a0','#a16bff','#ff8733'];
+export function originForPlayer(player,players){const active=players.filter(p=>p.connected).sort((a,b)=>a.slot-b.slot);const index=active.findIndex(p=>p.id===player.id);return {x:index<0?.5:1-(index+.5)/active.length,y:1.04}}
 export const WEAPONS={
  pistol:{name:'Blaster',symbol:'',interval:.175,damage:1,infinite:true,color:'#e49b76'},
  rapid:{name:'Tir turbo',symbol:'∞',interval:.085,damage:2,infinite:true,duration:16,color:'#45bfff'},

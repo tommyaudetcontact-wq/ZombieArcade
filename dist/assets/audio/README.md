@@ -19,3 +19,9 @@ Une source Web Audio en boucle par joueur reste active pendant le tir maintenu, 
 ## Shotgun
 
 Source utilisateur : `freesound_community-080902_shotgun-39753.mp3`, conservée dans `shotgun-source.mp3`. `shotgun.wav` retire 43 ms de silence initial; le coup et sa fin sont conservés. Micro-fondu d’entrée de 1 ms. Mesures dans `shotgun-processing.json`.
+
+## Musiques et mixage
+
+`haunted-arcade.mp3` et `shadows-ascension.mp3` sont les fichiers fournis Haunted Arcade et Shadow’s Ascension, copiés sans modification. La liste de lecture passe automatiquement à l’autre piste à la fin de chaque chanson et répète la séquence. Le menu Audio permet également de choisir la piste courante et de régler les deux volumes indépendamment.
+
+Réglages initiaux : musique 65 %, effets 30 %, courbe de gain quadratique. Les gains d’armes sont ensuite multipliés par ce gain d’effets (0,09), ce qui place notamment le tir standard à 0,0315 contre 0,4225 pour la musique. Les synthèses d’effets sont réduites par la même commande. Ces valeurs sont des gains, pas une mesure de sonie sur les haut-parleurs du joueur. La musique passe en pause avec le jeu; le bouton Son coupe musique et effets. Réglages mémorisés localement.

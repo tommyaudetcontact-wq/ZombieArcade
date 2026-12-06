@@ -21,6 +21,12 @@ Chaque capsule d’arme équipe toute l’équipe avec la même arme et la même
 
 Trois ambiances : Quartier cartoon, Bunker et Station orbitale. Choix conservé localement sur le grand écran et transmis aux téléphones. Images originales générées et utilisées pour les personnages 2D articulés : détails dans `dist/assets/ART-DIRECTION.md`.
 
+## Audio et positions des joueurs
+
+Activer Son sur le grand écran pour autoriser la lecture. Les deux musiques fournies, Haunted Arcade et Shadow’s Ascension, jouent l’une après l’autre puis recommencent. Le menu Audio est disponible dans l’accueil et en partie : musique 65 %, effets 30 % par défaut, avec gains quadratiques et niveaux d’armes atténués. Les deux volumes et le choix de piste sont mémorisés localement. Tous les fichiers d’armes fournis sont utilisés; les sons ne sont joués que sur le grand écran. Voir `dist/assets/audio/README.md` pour les coupes de silence et l’affectation des sons.
+
+Les armes et les trajectoires partent de positions réparties selon les joueurs connectés : solo au centre; à deux, J1 à 75 % de la largeur et J2 à 25 %; à trois ou quatre, chaque joueur occupe le centre de sa portion, de droite à gauche dans l’ordre des numéros. Les grenades, le feu, les rafales du shotgun et les tirs ordinaires utilisent tous le point de départ du joueur. Les viseurs restent libres sur tout l’écran. Les positions se réorganisent après une déconnexion; un projectile déjà lancé conserve son origine.
+
 Le joueur 1 peut choisir un thème, démarrer, mettre en pause, reprendre et relancer en visant les boutons de la télé et en tirant. Les autres joueurs ne peuvent pas activer ces menus. Le bouton visé se surligne; les sélections ont une temporisation de 700 ms. Les viseurs sont bleu, rose, violet et orange, avec contour noir et blanc.
 
 ## Réseau et limites

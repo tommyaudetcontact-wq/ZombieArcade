@@ -2,6 +2,7 @@
 let sharedContext;
 export class ShotAudio{
  constructor(url,volume=.35){this.url=url;this.volume=volume;this.enabled=false;this.context=null;this.buffer=null;this.loading=null;this.voices=new Set()}
+ setVolume(value){this.volume=Math.max(0,Math.min(1,value));if(this.bus&&this.enabled)this.bus.gain.setValueAtTime(this.volume,this.context.currentTime)}
  async setEnabled(enabled){this.enabled=enabled;if(!enabled){if(this.bus)this.bus.gain.setValueAtTime(0,this.context.currentTime);return}
   if(!this.context){const Context=window.AudioContext||window.webkitAudioContext;sharedContext||=new Context();this.context=sharedContext;this.bus=this.context.createGain();this.bus.gain.value=this.volume;this.compressor=this.context.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=5;this.bus.connect(this.compressor);this.compressor.connect(this.context.destination)}
   this.bus.gain.setValueAtTime(this.volume,this.context.currentTime);await this.context.resume();

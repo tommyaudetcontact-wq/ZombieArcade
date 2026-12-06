@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {WEAPONS,BONUS_TYPES,DropDirector,activeWeapon,inBlast,menuTargetAt,PLAYER_COLORS} from './dist/weapons.mjs';
+import {WEAPONS,BONUS_TYPES,DropDirector,activeWeapon,inBlast,menuTargetAt,PLAYER_COLORS,originForPlayer} from './dist/weapons.mjs';
 import {run,sandbox,setNow} from './controller-test.mjs';
 const director=new DropDirector();
 for(let i=0;i<11;i++)assert.equal(director.onKill(100,false,()=>0),null,'no drop before twelve eliminations');
@@ -50,3 +50,10 @@ run("gameTime=22");assert.equal(run("activeWeapon(newPlayer('late-expired'),game
 assert.equal(BONUS_TYPES.length,6);
 for(let i=0;i<BONUS_TYPES.length;i++){const d=new DropDirector();for(let j=0;j<11;j++)d.onKill(100);let n=0;assert.equal(d.onKill(100,false,()=>n++===0?0:(i+.5)/6),BONUS_TYPES[i],'every bonus occupies an equal selection interval')}
 console.log('Équipe : armes synchronisées, reconnexion, soins communs de 35 points et rareté identique des six bonus : OK.');
+for(let count=1;count<=4;count++){const ps=Array.from({length:count},(_,slot)=>({id:'p'+slot,slot,connected:true}));for(let i=0;i<count;i++)assert.equal(originForPlayer(ps[i],ps).x,1-(i+.5)/count)}
+assert.equal(originForPlayer({id:'solo',slot:0,connected:true},[{id:'solo',slot:0,connected:true}]).x,.5);
+run("phase='playing';paused=false;players=[newPlayer('right')];players.push(newPlayer('left'));traces=[];pickups=[];zombies=[];gameTime=100;players.forEach(p=>{p.power=null;p.powerUntil=0;p.lastShot=-1000});shoot(players[0]);shoot(players[1]);");
+assert.equal(run('traces[0].origin.x'),.75);assert.equal(run('traces[1].origin.x'),.25);
+run("players[0].power='grenade';players[0].powerUntil=150;players[0].lastShot=-1000;shoot(players[0]);");assert.equal(run('projectiles.at(-1).origin.x'),.75);
+run("players[1].connected=false;players[0].power=null;players[0].lastShot=-1000;shoot(players[0]);");assert.equal(run('traces.at(-1).origin.x'),.5,'remaining player recenters after a disconnect');
+console.log('Départs de tirs : solo au centre, J1 à droite, positions 2/3/4 joueurs, grenades et reconnexion : OK.');

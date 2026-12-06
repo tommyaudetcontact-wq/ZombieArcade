@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+let attached=0;
+globalThis.document={body:{append(){attached++}}};
+globalThis.Audio=class{constructor(){this.plays=0;this.pauses=0;this.paused=true;this.events={}}addEventListener(type,fn){this.events[type]=fn}play(){this.plays++;this.paused=false;return Promise.resolve()}pause(){this.pauses++;this.paused=true}};
+const {MusicPlayer}=await import('./dist/music.mjs');
+const music=new MusicPlayer('https://example.com/game/assets/audio/');
+assert.equal(attached,1);assert.equal(music.element.loop,false,'loop the playlist rather than repeating one song');assert.ok(music.element.src.endsWith('haunted-arcade.mp3'));
+music.setPlaying(true);assert.equal(music.element.paused,true,'music stays silent until audio is enabled');
+music.setEnabled(true);assert.equal(music.element.paused,false);
+music.setTrack('shadow');assert.ok(music.element.src.endsWith('shadows-ascension.mp3'));assert.equal(music.element.paused,false);
+music.element.events.ended();assert.equal(music.track,'haunted');assert.equal(music.element.paused,false);
+music.element.events.ended();assert.equal(music.track,'shadow');
+music.element.events.ended();assert.equal(music.track,'haunted','two-song playlist repeats indefinitely');
+music.setVolume(.65);assert.ok(Math.abs(music.element.volume-.4225)<1e-10);
+music.setPlaying(false);assert.equal(music.element.paused,true,'pause also pauses music');
+music.setEnabled(false);music.setPlaying(true);assert.equal(music.element.paused,true,'master mute wins over gameplay resume');
+music.setVolume(5);assert.equal(music.element.volume,1);music.setVolume(-1);assert.equal(music.element.volume,0);
+console.log('Musique : deux pistes, boucle, volume, pause, activation et arrêt général : OK.');

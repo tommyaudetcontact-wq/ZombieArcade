@@ -29,6 +29,7 @@ jobs:
           node ragdoll-test.mjs
           node powerups-test.mjs
           node audio-test.mjs
+          node music-test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
