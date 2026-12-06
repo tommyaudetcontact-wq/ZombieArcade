@@ -17,6 +17,8 @@ Tir turbo (16 s), lance-flammes (11 s), méga shotgun (13 s), minigun (12 s) et 
 
 Apparition : chance de 4,5 % à chaque élimination éligible, au moins douze éliminations entre deux capsules, délai global de 45 secondes; aucun nouveau bonus si une capsule ou une arme bonus est déjà active. Pas de bonus garanti à chaque vague. Les durées utilisent le temps de jeu et s’arrêtent pendant la pause.
 
+Chaque capsule d’arme équipe toute l’équipe avec la même arme et la même échéance. Les joueurs déconnectés conservent ce bonus à leur retour, et un joueur qui rejoint la partie pendant le bonus reçoit sa durée restante. Les trousses de soins restaurent 35 points de santé commune, jusqu’à 100, sans remplacer une arme bonus. Elles appartiennent au même tirage rare : les cinq armes et la trousse ont chacune une chance sur six d’être choisies lorsqu’une capsule apparaît. La fréquence globale des capsules reste inchangée.
+
 Trois ambiances : Quartier cartoon, Bunker et Station orbitale. Choix conservé localement sur le grand écran et transmis aux téléphones. Images originales générées et utilisées pour les personnages 2D articulés : détails dans `dist/assets/ART-DIRECTION.md`.
 
 Le joueur 1 peut choisir un thème, démarrer, mettre en pause, reprendre et relancer en visant les boutons de la télé et en tirant. Les autres joueurs ne peuvent pas activer ces menus. Le bouton visé se surligne; les sélections ont une temporisation de 700 ms. Les viseurs sont bleu, rose, violet et orange, avec contour noir et blanc.

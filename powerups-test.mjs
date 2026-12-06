@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {WEAPONS,DropDirector,activeWeapon,inBlast,menuTargetAt,PLAYER_COLORS} from './dist/weapons.mjs';
+import {WEAPONS,BONUS_TYPES,DropDirector,activeWeapon,inBlast,menuTargetAt,PLAYER_COLORS} from './dist/weapons.mjs';
 import {run,sandbox,setNow} from './controller-test.mjs';
 const director=new DropDirector();
 for(let i=0;i<11;i++)assert.equal(director.onKill(100,false,()=>0),null,'no drop before twelve eliminations');
@@ -39,3 +39,14 @@ assert.equal(run('traces.length'),60,'base weapon fires sixty times without any 
 assert.equal(WEAPONS.pistol.infinite,true);
 assert.equal(run("'reloadAt' in players[0]"),false,'reload state is removed');
 console.log('Arme de base : 60 tirs consécutifs sans limite de balles ni rechargement : OK.');
+run("players=[newPlayer('team1')];players.push(newPlayer('team2'));players.push(newPlayer('team3'));players.push(newPlayer('team4'));players[3].connected=false;gameTime=10;pickups=[{type:'flame',x:.5,y:.5}];awardPower(players[1],pickups[0]);");
+assert.equal(run("players.every(p=>p.power==='flame'&&p.powerUntil===21)"),true,'all players, including disconnected ones, share the weapon and deadline');
+assert.equal(run("newPlayer('late').power"),'flame','a player joining during the bonus inherits it');
+run("health=50;pickups=[{type:'health',x:.5,y:.5}];awardPower(players[0],pickups[0]);");
+assert.equal(run('health'),85,'health kit restores 35 team health');
+assert.equal(run("players.every(p=>p.power==='flame'&&p.powerUntil===21)"),true,'healing does not replace the team weapon');
+run("pickups=[{type:'health',x:.5,y:.5}];awardPower(players[0],pickups[0]);");assert.equal(run('health'),100,'healing is capped at maximum health');
+run("gameTime=22");assert.equal(run("activeWeapon(newPlayer('late-expired'),gameTime)===WEAPONS.pistol"),true,'late join does not revive an expired bonus');
+assert.equal(BONUS_TYPES.length,6);
+for(let i=0;i<BONUS_TYPES.length;i++){const d=new DropDirector();for(let j=0;j<11;j++)d.onKill(100);let n=0;assert.equal(d.onKill(100,false,()=>n++===0?0:(i+.5)/6),BONUS_TYPES[i],'every bonus occupies an equal selection interval')}
+console.log('Équipe : armes synchronisées, reconnexion, soins communs de 35 points et rareté identique des six bonus : OK.');

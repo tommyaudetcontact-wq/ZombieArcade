@@ -7,7 +7,8 @@ export const WEAPONS={
  minigun:{name:'Minigun',symbol:'MG',interval:.06,damage:3,infinite:true,duration:12,color:'#67dfb8'},
  grenade:{name:'Lance-grenades',symbol:'GL',interval:.42,damage:12,infinite:true,duration:11,color:'#ffbc52',radiusX:.3,radiusY:.34}
 };
-export const BONUS_TYPES=Object.keys(WEAPONS).filter(k=>k!=='pistol');
+export const PICKUPS={...WEAPONS,health:{name:'Trousse de soins',symbol:'+',color:'#6fe3a1',heal:35}};
+export const BONUS_TYPES=[...Object.keys(WEAPONS).filter(k=>k!=='pistol'),'health'];
 export function activeWeapon(p,time){return p.power&&time<p.powerUntil?WEAPONS[p.power]:WEAPONS.pistol}
 export function inBlast(z,x,y,rx,ry){return ((z.x-x)/rx)**2+((z.y+z.size*.3-y)/ry)**2<=1}
 export class DropDirector{
