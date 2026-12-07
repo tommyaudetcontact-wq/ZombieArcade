@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {run,sent} from './controller-test.mjs';
+run(`document.createTextNode=value=>({textContent:value});
+globalThis.Peer=class{constructor(){this.events={};globalThis.hostPeer=this}on(k,fn){this.events[k]=fn;return this}destroy(){}};
+globalThis.makeConnection=()=>({open:true,events:{},messages:[],on(k,fn){this.events[k]=fn;return this},send(d){this.messages.push(d)},close(){this.open=false;this.events.close?.()}});
+createRoom();phase='lobby';selectedMode='wizard';
+globalThis.first=makeConnection();hostPeer.events.connection(first);first.events.data({type:'hello',id:'phone-a'});
+globalThis.second=makeConnection();hostPeer.events.connection(second);second.events.data({type:'hello',id:'phone-b'});
+first.events.data({type:'wizard-choice',character:5});second.events.data({type:'wizard-choice',character:3});
+first.events.data({type:'wizard-ready'});second.events.data({type:'wizard-ready'});`);
+assert.equal(run('players.length'),2);assert.equal(run('players[0].slot'),0);assert.equal(run('players[1].slot'),1);
+assert.equal(run('wizardStatus(players[0]).character'),5);assert.equal(run('wizardStatus(players[0]).ready'),true);assert.equal(run('wizardStatus(players[1]).character'),3);
+assert.equal(run('handleWizardChoice(players[0],99)'),false);
+run('begin()');assert.equal(run('wizard.players[0].character'),5);assert.equal(run('wizard.players[1].character'),3);assert.equal(run('wizard.players.every(p=>p.ready)'),true,'choices and ready flags survive starting on TV');
+run(`globalThis.reloaded=makeConnection();hostPeer.events.connection(reloaded);reloaded.events.data({type:'hello',id:'phone-a'});first.close();first.events.error(new Error('old channel failed'));first.events.data({type:'wizard-choice',character:7});`);
+assert.equal(run('players.length'),2,'reload reuses existing seat');assert.equal(run('players[0].connected'),true,'old channel close/error does not disconnect its replacement');assert.equal(run('players[0].conn===reloaded'),true);assert.equal(run('players[0].character'),5,'obsolete channel cannot overwrite choice');assert.equal(run("first.messages.some(m=>m.type==='superseded')"),true);assert.equal(run("reloaded.messages.some(m=>m.type==='welcome'&&m.slot===0)"),true);assert.equal(run('players[1].connected'),true,'second phone remains independent');
+const before=sent.length;run("connection={open:true,send:d=>sent.push(d)};controllerConnected=false;pendingWizardCharacter=6;pendingWizardReady=true;flushWizardIntent()");assert.equal(sent.length,before);run('controllerConnected=true;flushWizardIntent()');assert.equal(sent.at(-2).type,'wizard-choice');assert.equal(sent.at(-2).character,6);assert.equal(sent.at(-1).type,'wizard-ready');
+console.log('Réseau magiciens : choix et prêt dans le lobby, deux places indépendantes, reprise de place et intentions en attente : OK.');

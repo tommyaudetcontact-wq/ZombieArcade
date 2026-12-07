@@ -34,8 +34,10 @@ jobs:
           node enemies-test.mjs
           node bowling-input-test.mjs
           node bowling-wrist-test.mjs
+          node bowling-impact-test.mjs
           node bowling-dimensions-test.mjs
           node wizards-test.mjs
+          node wizard-network-test.mjs
           node models-test.mjs
           node new-modes-input-test.mjs
           node grenade-audio-test.mjs

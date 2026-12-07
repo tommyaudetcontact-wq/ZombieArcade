@@ -48,3 +48,9 @@ Le bouton Recalibrer reste disponible pendant les lancers. La référence se pre
 ## Version 16 — risque de courbe excessive
 
 La réponse au roulis devient progressive : zone neutre de 4 degrés, petite correction pour une petite rotation, puis augmentation plus rapide de l’effet. Le plafond serveur passe de ±0,3 à ±1,4; un quart de tour donne désormais ±1,1 au lieu de ±0,3. En test, 15 degrés restent jouables; 90 ou 135 degrés envoient la boule dans la gouttière avant les quilles, des deux côtés. Les murs invisibles continuent de protéger la boule. La puissance et l’angle initial du lancer ne sont pas modifiés.
+
+## Version 17 — connexions, sélection avant tournoi et impact bowling
+
+La télé conserve les choix et les validations Prêt du lobby et les transfère au tournoi. Le téléphone conserve les intentions non acquittées pendant une reconnexion; une page rechargée reprend son siège avant de fermer l’ancien canal. Les messages/erreurs du canal remplacé sont ignorés. Trois reprises automatiques bornées et un bouton Reconnecter visible sont prévus. Test manuel navigateur : deux manettes choisissent Eldora et Orion avant le départ; la première est rechargée, reprend J1 et Eldora, J2 conserve Orion; le départ affiche ces deux personnages prêts.
+
+Le bowling prend désormais l’angle final exact, relu au pointerup, y compris si le dernier événement d’orientation arrive après le dernier événement de mouvement. La boule passe à 7,2 kg et les quilles à 1,2 kg, avec un amortissement réduit pour une réaction arcade plus vive; leurs dimensions et la gravité restent identiques.

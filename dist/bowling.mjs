@@ -1,5 +1,5 @@
 import {BOWLING_DIMENSIONS as D} from './bowling-dimensions.mjs';
-import {BowlingPhysics} from './bowling-physics.mjs?v=16';
+import {BowlingPhysics} from './bowling-physics.mjs?v=17';
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Integrate the entire held gesture. Screen aim and hold duration never charge a throw.
 export function estimateThrow(samples,held){
@@ -14,7 +14,7 @@ export function estimateThrow(samples,held){
  const forward=Math.max(.15,Math.hypot(velocity[1],velocity[2]));
  const lateral=velocity[0]+path[0]*.15;
  const power=limit(releaseSpeed/4.5,0,1);
- const rollSamples=samples.filter(s=>Number.isFinite(s.roll)&&samples.at(-1).t-s.t<=.08),roll=rollSamples.length?rollSamples.reduce((n,s)=>n+s.roll,0)/rollSamples.length:twist;
+ const roll=Number.isFinite(samples.at(-1).roll)?samples.at(-1).roll:twist;
  const twistAmount=Math.max(0,(Math.abs(roll)-4)/86);
  const spin=Math.sign(roll)*limit(.55*twistAmount+.55*twistAmount*twistAmount,0,1.4);
  return {speed:3+power*8,angle:limit(Math.atan2(Math.abs(lateral)<.045?0:lateral,forward)*180/Math.PI*.12,-7,7),loft:limit(Math.max(0,velocity[2])*.015,0,.08),spin,position:0,approach:limit(held/1.35,0,1),power};
