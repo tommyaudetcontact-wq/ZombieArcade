@@ -9,6 +9,15 @@ assert.ok(source.includes('desired.set(-b.x*.4+.26')&&source.includes('target.se
 const camera=new T.PerspectiveCamera(48,16/9,.03,65);camera.position.set(.18,1.5,-3.6);camera.lookAt(0,.35,9);camera.updateMatrixWorld();
 const screenX=x=>new T.Vector3(-x,.108,12).project(camera).x;
 const baseline=screenX(0);
+for(const degrees of [-4,-2,0,2,4]){
+ const s=Array.from({length:31},(_,i)=>({t:i/60,ax:0,ay:8,az:0,roll:degrees}));
+ assert.equal(Math.abs(estimateThrow(s,.5).spin),0,'light central dead zone keeps wrist effect neutral');
+}
+for(const direction of [-1,1]){
+ const effect=degrees=>estimateThrow(Array.from({length:31},(_,i)=>({t:i/60,ax:0,ay:8,az:0,roll:direction*degrees})),.5).spin;
+ assert.ok(effect(5)*direction>0,'effect starts immediately beyond four degrees');
+ assert.ok(Math.abs(effect(5))<Math.abs(effect(25))&&Math.abs(effect(25))<Math.abs(effect(60)),'bank intensity increases on either side');
+}
 for(const direction of [-1,1]){
  const base=orientationQuaternion({alpha:0,beta:0,gamma:0});
  const a=gestureAcceleration([direction*1.2,8,0],base,base);
