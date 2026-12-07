@@ -1,5 +1,5 @@
 import {BOWLING_DIMENSIONS as D} from './bowling-dimensions.mjs';
-import {BowlingPhysics} from './bowling-physics.mjs';
+import {BowlingPhysics} from './bowling-physics.mjs?v=15';
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Integrate the entire held gesture. Screen aim and hold duration never charge a throw.
 export function estimateThrow(samples,held){
@@ -8,14 +8,20 @@ export function estimateThrow(samples,held){
  for(let i=1;i<samples.length;i++){
   const a=samples[i-1],b=samples[i],dt=limit(b.t-a.t,0,.06);
   for(let k=0;k<3;k++){const key=['ax','ay','az'][k];velocity[k]=velocity[k]*Math.exp(-.65*dt)+((a[key]||0)+(b[key]||0))*.5*dt;path[k]+=velocity[k]*dt}
-  peak=Math.max(peak,Math.hypot(...velocity));twist+=(b.rz||0)*dt;
+  peak=Math.max(peak,Math.hypot(velocity[1],velocity[2]*.65));twist+=(b.ry||0)*dt;
  }
- const releaseSpeed=Math.hypot(...velocity);if(peak<.12||releaseSpeed<.08)return null;
+ const releaseSpeed=Math.hypot(velocity[1],velocity[2]*.65);if(peak<.12||releaseSpeed<.08)return null;
  const forward=Math.max(.15,Math.hypot(velocity[1],velocity[2]));
  const lateral=velocity[0]+path[0]*.15;
  const power=limit(releaseSpeed/4.5,0,1);
- return {speed:3+power*8,angle:limit(Math.atan2(Math.abs(lateral)<.045?0:lateral,forward)*180/Math.PI*.12,-7,7),loft:limit(Math.max(0,velocity[2])*.015,0,.08),spin:limit(twist/180,-.3,.3),position:0,approach:limit(held/1.35,0,1),power};
+ const rollSamples=samples.filter(s=>Number.isFinite(s.roll)&&samples.at(-1).t-s.t<=.08),roll=rollSamples.length?rollSamples.reduce((n,s)=>n+s.roll,0)/rollSamples.length:twist;
+ const spin=Math.abs(roll)<4?0:Math.sign(roll)*limit((Math.abs(roll)-4)/86,0,1)*.3;
+ return {speed:3+power*8,angle:limit(Math.atan2(Math.abs(lateral)<.045?0:lateral,forward)*180/Math.PI*.12,-7,7),loft:limit(Math.max(0,velocity[2])*.015,0,.08),spin,position:0,approach:limit(held/1.35,0,1),power};
 }
+export function isBowlingFlat(q){return Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(1-2*(q[0]*q[0]+q[1]*q[1]))>=Math.cos(25*Math.PI/180)}
+// Swing-twist decomposition around the calibrated phone's long (Y) axis.
+// Pitching the arm forward and yawing toward the screen do not create wrist spin.
+export function bowlingWristRoll(q,base){const [x,y,z,w]=q,[X,Y,Z,W]=base,ry=W*y+X*z-Y*w-Z*x,rw=W*w+X*x+Y*y+Z*z;if(Math.hypot(ry,rw)<1e-5)return 0;let a=2*Math.atan2(ry,rw)*180/Math.PI;return (a+540)%360-180}
 // Express motion relative to the phone at press time, independent of television aim.
 export function gestureAcceleration(vector,current,start){
  const rotate=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]};
@@ -36,9 +42,9 @@ export class BowlingGame{
   const b=this.ball;if((b.z>21&&this.timer>4&&this.pins.every(p=>Math.hypot(p.vx,p.vz)<.12))||this.timer>10||(b.vz<.4&&this.timer>3)){this.finishRoll(connectedIds)}
  }
  step(dt){this.physics.step(dt,this.pins,this.ball)}
- setSwing(id,pose){if(this.state!=='approach'||this.active?.id!==id||!pose)return false;const keys=['side','forward','lift','tilt'];if(!keys.every(k=>Number.isFinite(pose[k])))return false;this.swing={side:limit(pose.side,-.4,.4),forward:limit(pose.forward,-.85,1.2),lift:limit(pose.lift,-.35,.9),tilt:limit(pose.tilt,-3.14,3.14)};return true}
+ setSwing(id,pose){if(this.state!=='approach'||this.active?.id!==id||!pose)return false;const keys=['side','forward','lift','tilt'];if(!keys.every(k=>Number.isFinite(pose[k])))return false;this.swing={side:limit(pose.side,-.4,.4),forward:limit(pose.forward,-.85,1.2),lift:limit(pose.lift,-.35,.9),tilt:limit(pose.tilt,-3.14,3.14),roll:Number.isFinite(pose.roll)?limit(pose.roll,-Math.PI,Math.PI):0};return true}
  finishRoll(ids){const count=this.pins.filter(p=>p.fallen).length-this.rollFallen,player=this.active,frame=player.frame,shot=player.frames[frame].length;const result=recordRoll(player,count);this.message=count===10&&shot===0?'STRIKE !':shot>0&&player.frames[frame].slice(0,2).reduce((a,b)=>a+b,0)===10?'SPARE !':count+' quille'+(count>1?'s':'')+' !';if(result.complete){for(let i=1;i<=this.players.length;i++){const n=(this.turn+i)%this.players.length;if(!this.players[n].finished&&ids.includes(this.players[n].id)){this.turn=n;break}}}this.pendingReset=result.reset;this.swing={side:0,forward:0,lift:0,tilt:0};this.ball=null;this.state='result';this.timer=0}
 }
 
 export function createSwingTracker(){return {v:[0,0,0],p:[0,0,0],pitch:0,last:null}}
-export function trackSwing(tracker,sample){const dt=tracker.last===null?0:limit(sample.t-tracker.last,0,.06);tracker.last=sample.t;tracker.pitch=limit(tracker.pitch+(sample.rx||0)*Math.PI/180*dt,-2.6,2.6);for(let i=0;i<3;i++){tracker.v[i]=tracker.v[i]*Math.exp(-1.6*dt)+(sample[['ax','ay','az'][i]]||0)*dt;tracker.p[i]=limit(tracker.p[i]+tracker.v[i]*dt,-.75,.75)}return {side:limit(tracker.p[0]*.8,-.4,.4),forward:limit(tracker.p[1]+Math.sin(tracker.pitch)*.55,-.85,1.2),lift:limit(tracker.p[2]+(1-Math.cos(tracker.pitch))*.3,-.35,.9),tilt:tracker.pitch}}
+export function trackSwing(tracker,sample){const dt=tracker.last===null?0:limit(sample.t-tracker.last,0,.06);tracker.last=sample.t;tracker.pitch=limit(tracker.pitch+(sample.rx||0)*Math.PI/180*dt,-2.6,2.6);for(let i=0;i<3;i++){tracker.v[i]=tracker.v[i]*Math.exp(-1.6*dt)+(sample[['ax','ay','az'][i]]||0)*dt;tracker.p[i]=limit(tracker.p[i]+tracker.v[i]*dt,-.75,.75)}return {side:limit(tracker.p[0]*.8,-.4,.4),forward:limit(tracker.p[1]+Math.sin(tracker.pitch)*.55,-.85,1.2),lift:limit(tracker.p[2]+(1-Math.cos(tracker.pitch))*.3,-.35,.9),tilt:tracker.pitch,roll:(Number.isFinite(sample.roll)?sample.roll:0)*Math.PI/180}}

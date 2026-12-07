@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {run,el,events,sent,setNow} from './controller-test.mjs';
-setNow(5000);events.deviceorientation({alpha:40,beta:35,gamma:10});
+setNow(5000);events.deviceorientation({alpha:40,beta:0,gamma:0});
 run("selectedMode='bowling';phase='controller';phoneGamePhase='playing';phoneMenu=false;phoneRound={activeId:identity,state:'ready'};sensors=true;calibrated=false;aim={x:.5,y:.5};");
+run('recalibrate()');assert.ok(run('!!bowlCalibrationQ'));
 const before=sent.filter(d=>d.type==='fire').length;
 el('controller').onpointerdown({target:{closest:()=>false},pointerId:9,preventDefault(){}});
 assert.equal(sent.at(-1).type,'bowl-start','holding starts the approach without throwing');

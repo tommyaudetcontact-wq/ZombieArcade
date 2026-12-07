@@ -44,7 +44,7 @@ export class BowlingView{
   const b=game?.ball,held=game?.state==='approach',pose=game?.swing||{side:0,forward:0,lift:0,tilt:0};
   this.ball.visible=!!b||!game||['ready','approach'].includes(game.state);
   if(b){this.ball.position.set(b.x,b.y,b.z);if(b.q)this.ball.quaternion.fromArray(b.q);else if(this.lastBall){const dx=b.x-this.lastBall.x,dz=b.z-this.lastBall.z,d=Math.hypot(dx,dz);if(d){this.qAxis.set(dz,0,-dx).normalize();this.qDelta.setFromAxisAngle(this.qAxis,d/.108);this.ball.quaternion.premultiply(this.qDelta)}}this.lastBall={x:b.x,z:b.z};}
-  else{this.lastBall=null;this.pose.lerp(new T.Vector3(.24+pose.side,.52+pose.lift,-.7+pose.forward),1-Math.exp(-18*dt));this.ball.position.copy(this.pose);this.ball.rotation.set(pose.tilt||0,time*.06,0)}
+  else{this.lastBall=null;this.pose.lerp(new T.Vector3(.24+pose.side,.52+pose.lift,-.7+pose.forward),1-Math.exp(-18*dt));this.ball.position.copy(this.pose);this.ball.rotation.set(pose.tilt||0,time*.06,pose.roll||0)}
   this.ballShadow.visible=this.ball.visible;this.ballShadow.position.set(this.ball.position.x,.004,this.ball.position.z);
   let desired=new T.Vector3(.18,1.45,-3.6),target=new T.Vector3(0,.25,9);
   if(b){const z=Math.min(b.z,17.3);desired.set(b.x*.4+.26,1.2,z-2.7);target.set(b.x*.4,.18,Math.max(9,z+3))}else if(game?.state==='result'){desired.set(1.2,1.45,15.8);target.set(0,.15,18.7)}

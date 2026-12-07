@@ -40,3 +40,7 @@ Les lancers à 3, 6, 9 et 13,5 m/s atteignent la première quille en environ 6,3
 Mesure locale du navigateur de bureau : 101 appels de rendu, environ 60 000 triangles et 16,7 ms/image. Ce relevé ne constitue pas un test sur Pixel 9 ou Motorola G Play. Les téléphones servant de manettes ne chargent pas les rendus 3D. Le rendu du bowling limite sa densité de pixels et réduit sa résolution si les images restent trop lentes.
 
 Trois modes contrôlés localement; connexion de deux manettes via PeerJS, choix de personnages et compte à rebours vérifiés dans le navigateur. Les traces de capteurs, les scores, les tournois à 2/3/4 joueurs, la déconnexion, les séquences sonores et les boucles sont vérifiés par les tests du dépôt. Le ressenti réel en main reste à vérifier sur les appareils de l’utilisateur.
+
+## Version 15 — geste et effet au bowling
+
+Le bouton Recalibrer reste disponible pendant les lancers. La référence se prend téléphone parallèle au sol (tolérance de 25 degrés) et reste fixe jusqu’à la prochaine recalibration. L’élan est mesuré dans ce repère, pas par la visée sur la télé. Le roulis est extrait par une décomposition swing/twist du quaternion autour de l’axe longitudinal du téléphone; le pitch de l’élan et le yaw ne donnent pas de faux effet. Un quart de tour produit une courbe bornée, environ 15,5 cm à 17 m dans le test à 9 m/s. La vitesse reste identique pour un même élan avec ou sans torsion.
