@@ -33,6 +33,7 @@ jobs:
           node bowling-test.mjs
           node enemies-test.mjs
           node bowling-input-test.mjs
+          node bowling-screen-direction-test.mjs
           node bowling-wrist-test.mjs
           node bowling-impact-test.mjs
           node bowling-dimensions-test.mjs
