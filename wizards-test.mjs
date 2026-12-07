@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import {WizardTournament,ShakeDetector,WIZARDS} from './dist/wizards.mjs';
 assert.equal(WIZARDS.length,8);
+function shakeEnergy(interval,amplitude){const d=new ShakeDetector();let sum=0;for(let i=0;i*interval<5;i++)sum+=d.sample({acceleration:{x:(i%2?1:-1)*amplitude,y:0,z:0}},i*interval);return sum}
+assert.ok(shakeEnergy(.12,6)>shakeEnergy(.65,35)*5,'small fast reversals beat large isolated blows');
+assert.equal(shakeEnergy(.12,6),shakeEnergy(.12,35),'extra force cannot replace cadence');
+const oneWay=new ShakeDetector();oneWay.sample({acceleration:{x:10,y:0,z:0}},0);assert.equal(oneWay.sample({acceleration:{x:0,y:10,z:0}},.15),0,'changing dominant axis is not an opposite shake');
 const seats=n=>Array.from({length:n},(_,i)=>({id:String(i),slot:i}));
 function begin(g){g.pair.forEach(p=>g.ready(p.id));for(let i=0;i<65;i++)g.update(.05,g.players.map(p=>p.id));assert.equal(g.state,'duel')}
 function beat(g,id){for(let i=0;i<300&&g.state==='duel';i++){if(i%3===0)g.shake(id,1);g.update(.05,g.players.map(p=>p.id))}assert.equal(g.state,'result');assert.equal(g.winner.id,id);for(let i=0;i<81;i++)g.update(.05,g.players.map(p=>p.id))}

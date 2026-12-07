@@ -6,8 +6,19 @@ export const WIZARDS=[
  {name:'Flamme',title:'Gardienne des braises',color:'#ffbd69'}, {name:'Noctis',title:'Illusionniste du crépuscule',color:'#de9eff'}
 ];
 export class ShakeDetector{
- constructor(){this.sign=0;this.last=-100;this.gravity=[0,0,0]}
- sample(e,time){const linear=e.acceleration&&['x','y','z'].every(k=>Number.isFinite(e.acceleration[k])),raw=linear?e.acceleration:e.accelerationIncludingGravity;if(!raw)return 0;let a=['x','y','z'].map(k=>raw[k]||0);if(!linear)a=a.map((v,i)=>{this.gravity[i]=this.gravity[i]*.85+v*.15;return v-this.gravity[i]});const axis=a.reduce((best,v)=>Math.abs(v)>Math.abs(best)?v:best,0),sign=Math.sign(axis);if(Math.abs(axis)<3.2||sign===this.sign||time-this.last<.09)return 0;this.sign=sign;this.last=time;return clamp((Math.abs(axis)-2)/16,.15,1)}
+ constructor(){this.last=-100;this.direction=null;this.gravity=[0,0,0]}
+ sample(e,time){
+  const linear=e.acceleration&&['x','y','z'].every(k=>Number.isFinite(e.acceleration[k])),raw=linear?e.acceleration:e.accelerationIncludingGravity;if(!raw)return 0;
+  let a=['x','y','z'].map(k=>raw[k]||0);if(!linear)a=a.map((v,i)=>{this.gravity[i]=this.gravity[i]*.85+v*.15;return v-this.gravity[i]});
+  const magnitude=Math.hypot(...a);if(magnitude<3.2||time-this.last<.09)return 0;
+  const direction=a.map(v=>v/magnitude);
+  if(this.direction&&direction.reduce((dot,v,i)=>dot+v*this.direction[i],0)>-.35)return 0;
+  const gap=time-this.last,first=!this.direction;this.direction=direction;this.last=time;
+  // Repeated reversals drive magic; amplitude saturates early so large blows
+  // cannot compensate for a slow rhythm. A single isolated hit earns little.
+  const cadence=first?.15:clamp((.5-gap)/.32,.1,1);
+  return cadence*clamp(magnitude/6,.65,1);
+ }
 }
 export class WizardTournament{
  constructor(seats){this.players=seats.map((p,i)=>({id:p.id,slot:p.slot,character:p.character??i%8,ready:!!p.wizardReady,charge:0,total:0,lastShake:-10,eliminated:false}));this.state='select';this.elapsed=0;this.timer=0;this.balance=.5;this.round=0;this.winners=[];this.history=[];this.champion=null;this.loser=null;this.impactSerial=0;this.waitingDisconnected=false;this.nextPair=[this.players[0],this.players[1]];this.pair=this.nextPair;}

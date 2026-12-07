@@ -32,3 +32,5 @@ body[data-game=bowling] #calibrate{display:block;z-index:10}body[data-game=bowli
 body[data-game=bowling] #bowlPhonePause{bottom:145px;right:20px}
 
 body[data-game=bowling] #controllerTitle{color:#fff5e5}body[data-game=bowling] #sensorStatus,body[data-game=bowling] #calStatus,body[data-game=bowling] #readyHint,body[data-game=bowling] #playerLabel,body[data-game=bowling] #controllerState,body[data-game=bowling] #settingsToggle{color:#d4e9eb}
+
+body.wizard-touch-locked{touch-action:none;overscroll-behavior:none;user-select:none}body.wizard-touch-locked #controller button{opacity:.4;pointer-events:none}
