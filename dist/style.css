@@ -23,3 +23,6 @@ body[data-game=wizard]{--ink:#fff3d6;--paper:#201c39;--purple:#c5a5ff;--coral:#f
 body[data-game=wizard] #controller .controller-center{left:0;right:0;width:100%;top:9%;transform:none;text-align:center}body[data-game=wizard] #controller #enable{margin:4px auto}
 
 body[data-game=wizard] .track-options,body[data-game=bowling] .track-options{display:none}
+
+/* Menus need a positioned stacking context above both game canvases. */
+header,.panel{position:relative;z-index:5}
