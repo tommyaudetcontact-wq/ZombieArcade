@@ -1,6 +1,8 @@
 // Articulated 2D models authored from assets/enemy-atlas.png.
 // Source polygons, pivots and proportions are explicit reconstruction data.
 const atlas=new Image();atlas.src=new URL('./assets/enemy-atlas.png',import.meta.url).href;
+let hitAtlas;
+function hitTexture(){if(!hitAtlas){hitAtlas=document.createElement('canvas');hitAtlas.width=atlas.width;hitAtlas.height=atlas.height;const c=hitAtlas.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,40,35,.32)';c.fillRect(0,0,hitAtlas.width,hitAtlas.height)}return hitAtlas}
 const COL=1754/3;
 const specs={
  family:{column:0,head:[292,218],neck:[292,392],hip:[292,575],shoulders:[[213,414],[373,414]],elbows:[[158,501],[428,501]],hands:[[128,589],[458,589]],knees:[[235,691],[349,691]],feet:[[214,817],[371,817]],headBox:[137,44,310,331],torso:[[211,370],[374,370],[388,576],[199,576]],leftUpper:[[202,391],[234,437],[178,528],[127,489]],leftLower:[[127,484],[181,512],[188,605],[143,648],[76,626],[75,552]],leftThigh:[[205,565],[293,571],[283,706],[171,706]],leftShin:[[171,691],[283,691],[287,871],[139,871]]},
@@ -26,6 +28,6 @@ function poseModel(c,points,theme){const spec=specs[theme]||specs.family;
 }
 export function spriteRagdollJoints(theme){const s=specs[theme]||specs.family;return [s.head,s.neck,...s.shoulders,s.hip,...s.knees,...s.feet,...s.elbows,...s.hands].map(([x,y])=>[(x-s.head[0])*.0025,(y-s.head[1])*.0025])}
 export function drawSpriteEnemy(c,z,W,H,time,theme){if(!atlas.complete||!atlas.naturalWidth)return false;const spec=specs[theme]||specs.family,s=z.size*Math.min(W,H)*1.25,bob=Math.sin(time*4+z.seed);
- c.save();c.translate(z.x*W,z.y*H);c.scale(s,s);c.fillStyle='#10252d26';c.beginPath();c.ellipse(0,(865-spec.head[1])*.0025,.61,.1,0,0,7);c.fill();c.rotate(bob*.025);c.translate(0,-Math.abs(bob)*.025);c.scale(1+Math.abs(bob)*.012,1-Math.abs(bob)*.008);c.drawImage(atlas,spec.column*COL,0,COL,897,-spec.head[0]*.0025,-spec.head[1]*.0025,COL*.0025,897*.0025);c.restore();return true}
+ c.save();c.translate(z.x*W,z.y*H);c.scale(s,s);c.fillStyle='#10252d26';c.beginPath();c.ellipse(0,(865-spec.head[1])*.0025,.61,.1,0,0,7);c.fill();c.rotate(bob*.025);c.translate(0,-Math.abs(bob)*.025);c.scale(1+Math.abs(bob)*.012,1-Math.abs(bob)*.008);c.drawImage(z.flash>0?hitTexture():atlas,spec.column*COL,0,COL,897,-spec.head[0]*.0025,-spec.head[1]*.0025,COL*.0025,897*.0025);c.restore();return true}
 export function drawSpriteCorpse(c,r,H){if(!atlas.complete||!atlas.naturalWidth)return false;const alpha=Math.min(1,r.accumulator*120),s=r.size,p=r.nodes.map(n=>({x:(n.rx+(n.x-n.rx)*alpha)/s,y:(n.ry+(n.y-n.ry)*alpha)/s}));c.save();c.globalAlpha=Math.min(1,Math.max(0,(3-r.age)/.22));c.scale(s*H,s*H);poseModel(c,p,r.theme||'family');c.restore();return true}
 export const MODEL_SPECS=specs;

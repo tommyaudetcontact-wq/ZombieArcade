@@ -30,6 +30,9 @@ jobs:
           node powerups-test.mjs
           node audio-test.mjs
           node music-test.mjs
+          node bowling-test.mjs
+          node enemies-test.mjs
+          node bowling-input-test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

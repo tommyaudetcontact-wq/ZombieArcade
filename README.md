@@ -2,6 +2,20 @@
 
 Jeu d’arcade coopératif web, 1 à 4 joueurs. Sources statiques dans dist/.
 
+## Bowling au téléphone
+
+Choisir Bowling dans l’accueil ou dans la salle. Les participants connectés au démarrage jouent chacun leur tour, sur dix manches avec strikes, spares et boules de bonification de la dixième manche. Sur le téléphone, activer les capteurs et recalibrer, puis maintenir la surface de l’écran : le personnage avance pendant l’approche. Balancer le téléphone en le gardant en main et relâcher pour lancer. Un indicateur d’élan donne la puissance estimée. Le joueur actif est indiqué sur la télé et les manettes.
+
+La vitesse est estimée à partir de l’accélération et des vitesses angulaires des 320 dernières millisecondes; l’orientation au relâchement influe sur l’angle et la hauteur, la rotation sur l’effet. La position absolue de la main n’est pas mesurée. Les données réseau sont bornées et seuls le joueur actif et un relâchement après l’approche peuvent lancer. Une annulation de contact, une perte de focus ou une déconnexion annule l’approche. La physique tourne à 120 Hz : gravité, rebond, gouttières, impulsions boule/quilles et quilles entre elles. Les quilles restantes sont conservées entre deux lancers et pour un joueur momentanément déconnecté.
+
+Entraînement à la souris : maintenir, déplacer la souris vers le haut et relâcher. Lancer au téléphone réel à ajuster au besoin : aucun Pixel/Motorola physique n’est disponible dans cet environnement de vérification.
+
+## Variété des ennemis
+
+Une rencontre de boss s’ajoute après les vagues 5, 10, 15, etc., avant la vague suivante. Sa santé augmente selon la vague et le nombre de joueurs. Des volants apparaissent occasionnellement à partir de la deuxième vague et se déplacent latéralement et verticalement. Chaque ambiance dispose de son boss et de son volant avec visuels originaux générés : six nouveaux personnages dans `dist/assets/special-enemies.png`.
+
+Tous les ennemis ont treize points articulés et des contraintes de membres lors de leur mort; les ailes suivent aussi les articulations des volants. Les impacts appliquent une courte teinte rouge à 32 % en conservant les détails. Les ragdolls reçoivent une impulsion renforcée, variant avec l’origine du tir, l’arme et des paramètres aléatoires de rotation et de vitesse des membres. Les corps restent trois secondes de jeu.
+
 ## Jouer
 Ouvrir le site sur l’écran principal, créer une salle, scanner son QR avec chaque téléphone. Sur le téléphone, toucher « Activer ma manette », pointer le haut du téléphone vers le centre de la télé et toucher « Recalibrer » en bas à droite. Démarrer la vague sur la télé.
 

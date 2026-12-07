@@ -13,3 +13,9 @@ Final atlas edit: use the reference designs to produce exactly three full-body f
 ## Implementation and limits
 
 The game uses articulated **2D models**, not 3D meshes. `sprite-models.mjs` stores the source polygons and measured source pivots for each atlas character. Live sprites retain the original artwork and move with a restrained walk bob. Ragdoll nodes are initialized from the same theme-specific pivots, then the head, torso and limb patches follow the simulated joints. These are game art approximations, not exact geometric reconstructions of the reference sheet. The same three-second ragdoll lifetime applies to every theme.
+
+## Bosses and flyers (2026-12-07)
+
+Built-in ImageGen generated `special-enemies-reference.png`, a three-column/two-row atlas: bulky cartoon zombie boss in beanie and purple varsity jacket; olive-armored infected military commander; teal/navy alien juggernaut with cyan reactor; and a corresponding nimble winged enemy for each theme. Full front-view silhouettes, clear cell margins, no gore. A second ImageGen edit removed backdrop/grid/shadows while preserving the six designs and their positions, producing `special-enemies.png` used by the game.
+
+Final prompt set: original sculpted game sprites, three bulky bosses on the top row and three flying creatures on the bottom, coordinated theme palettes, full bodies and wings visible, no text, separated cells. Background-removal edit: change only the backdrop, keep each character and the atlas layout unchanged, replace background pixels with transparent alpha, preserve feet and wing tips. `enemies.mjs` defines each model’s head, torso, arm/wing and leg masks and source pivots. Boss and flyer deaths use the same thirteen-node articulated physics as normal enemies, with theme-specific sprite patches.

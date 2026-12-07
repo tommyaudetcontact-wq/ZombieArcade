@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {BowlingGame,estimateThrow,validateThrow,recordRoll,scoreFrames} from './dist/bowling.mjs';
+assert.equal(scoreFrames(Array.from({length:10},(_,i)=>i===9?[10,10,10]:[10])).at(-1),300);
+assert.equal(scoreFrames(Array.from({length:10},(_,i)=>i===9?[5,5,5]:[5,5])).at(-1),150);
+assert.equal(scoreFrames(Array.from({length:10},()=>[0,0])).at(-1),0);
+assert.equal(scoreFrames(Array.from({length:10},()=>[3,4])).at(-1),70);
+const player={frames:Array.from({length:10},()=>[]),frame:0};assert.equal(recordRoll(player,4).complete,false);assert.equal(recordRoll(player,6).complete,true);
+player.frame=9;assert.equal(recordRoll(player,10).complete,false);assert.equal(recordRoll(player,6).reset,false);assert.equal(recordRoll(player,4).complete,true);assert.equal(player.finished,true);
+const samples=energy=>Array.from({length:12},(_,i)=>({t:i*.02,ax:energy,ay:0,az:1,rx:30,ry:50,rz:20}));
+const gentle=estimateThrow(samples(2),1,{x:.5,y:.5}),hard=estimateThrow(samples(20),1,{x:.5,y:.5});assert.ok(hard.speed>gentle.speed);assert.ok(estimateThrow(samples(2),1,{x:.7,y:.3}).angle>gentle.angle);assert.ok(estimateThrow(samples(2),1,{x:.5,y:.1}).loft>gentle.loft);assert.equal(validateThrow({speed:NaN}),null);assert.equal(estimateThrow([],1),null);
+const game=new BowlingGame([{id:'a',slot:0},{id:'b',slot:1}]);assert.equal(game.start('b'),false);assert.equal(game.start('a'),true);game.update(1,['a','b']);assert.ok(game.approach>.7);assert.equal(game.release('a',{speed:9,angle:0,loft:.1,spin:0,position:0}),true);
+for(let i=0;i<1200&&game.state==='rolling';i++)game.update(1/120,['a','b']);assert.equal(game.state,'result');assert.ok(game.players[0].frames[0][0]>0,'collision must knock pins over');assert.ok(game.players[0].frames[0][0]<=10);
+const gutter=new BowlingGame([{id:'a',slot:0}]);gutter.start('a');gutter.release('a',{speed:10,angle:20,loft:.1,spin:0,position:.2});for(let i=0;i<1200&&gutter.state==='rolling';i++)gutter.update(1/120,['a']);assert.equal(gutter.players[0].frames[0][0],0,'gutter must not hit pins');
+const cancel=new BowlingGame([{id:'a',slot:0}]);cancel.start('a');cancel.update(.1,[]);assert.equal(cancel.state,'ready');
+const full=new BowlingGame([{id:'a',slot:0},{id:'b',slot:1}]);for(let roll=0;roll<40;roll++){const id=full.active.id;assert.equal(full.start(id),true);assert.equal(full.release(id,{speed:12,angle:20,loft:0,spin:0,position:.2}),true);for(let i=0;i<1200&&full.state==='rolling';i++)full.update(1/120,['a','b']);full.update(2.6,['a','b'])}assert.equal(full.state,'finished');assert.ok(full.players.every(p=>p.finished&&scoreFrames(p.frames).at(-1)===0),'two players complete all ten frames');
+console.log('Bowling : scores strikes/spares/10e manche, puissance/angle/hauteur, approche, collisions, gouttière et déconnexion : OK.');

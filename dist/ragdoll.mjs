@@ -1,10 +1,10 @@
 // Articulated 2D Verlet ragdoll, in screen-height units, fixed 120 Hz.
 export const CORPSE_LIFETIME=3;
-export function createRagdoll(z,aspect,impact={x:z.x,y:z.y}){
+export function createRagdoll(z,aspect,impact={x:z.x,y:z.y},rng=Math.random){
  const s=z.size*Math.min(aspect,1)*1.25,x=z.x*aspect,y=z.y;
  const local=z.modelJoints||[[0,0],[0,.4],[-.28,.43],[.28,.43],[0,.93],[-.2,1.15],[.2,1.15],[-.23,1.43],[.23,1.43],[-.56,.68],[.56,.68],[-.65,.83],[.65,.83]];
- const direction=Math.sign(z.x-.5)||1,twist=(z.x-impact.x)*15+direction*.8;
- const nodes=local.map(([lx,ly],i)=>{const nx=x+lx*s,ny=y+ly*s,vx=direction*.09+twist*(.8-ly)*.16,vy=-.22-lx*direction*.12-(i===0?.05:0);return {x:nx,y:ny,px:nx-vx/120,py:ny-vy/120,rx:nx,ry:ny,r:s*(i===0?.29:i===4?.17:.08)}});
+ const direction=Math.sign(z.x-(impact.originX??.5))||(rng()<.5?-1:1),force=(impact.force??1)*(z.kind==='boss'?.72:1),twist=direction*(1.4+rng()*2.4)+(z.x-(impact.x??z.x))*10,up=.38+rng()*.21,side=direction*(.13+rng()*.2);
+ const nodes=local.map(([lx,ly],i)=>{const nx=x+lx*s,ny=y+ly*s,vx=(side+twist*(.7-ly)*s+(rng()-.5)*.1)*force,vy=(-up+twist*lx*s+(rng()-.5)*.09-(i===0?.04:0))*force;return {x:nx,y:ny,px:nx-vx/120,py:ny-vy/120,rx:nx,ry:ny,r:s*(i===0?.29:i===4?.17:.08)}});
  const bones=[[0,1],[1,2],[1,3],[2,3],[1,4],[2,4],[3,4],[4,5],[4,6],[5,7],[6,8],[2,9],[9,11],[3,10],[10,12]];
  const links=bones.map(([a,b])=>({a,b,length:Math.hypot(nodes[a].x-nodes[b].x,nodes[a].y-nodes[b].y)}));
  return {nodes,links,size:s,seed:z.seed,depth:z.depth,age:0,accumulator:0,floor:Math.min(.97,y+s*(Math.max(local[7][1],local[8][1])+.13)),aspect};

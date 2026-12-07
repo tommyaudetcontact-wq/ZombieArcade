@@ -14,7 +14,7 @@ assert.equal(advanceRagdoll(r,1/120),false,'body disappears after three seconds'
 for(const p of r.nodes){assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));assert.ok(p.y+p.r<=r.floor+.001,'ground collision prevents sinking')}
 for(const link of r.links){const p=r.nodes[link.a],q=r.nodes[link.b];assert.ok(Math.abs(Math.hypot(p.x-q.x,p.y-q.y)-link.length)<r.size*.12,'joints stay connected')}
 // Fixed simulation produces the same trajectory at 30 Hz and 120 Hz.
-const slow=createRagdoll(z,16/9),fast=createRagdoll(z,16/9);
+const slow=createRagdoll(z,16/9,undefined,()=>.5),fast=createRagdoll(z,16/9,undefined,()=>.5);
 for(let i=0;i<60;i++)advanceRagdoll(slow,1/30);
 for(let i=0;i<240;i++)advanceRagdoll(fast,1/120);
 for(let i=0;i<slow.nodes.length;i++)assert.ok(Math.abs(slow.nodes[i].x-fast.nodes[i].x)<1e-8);
