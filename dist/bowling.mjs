@@ -20,9 +20,12 @@ export function estimateThrow(samples,held){
  return {speed:3+power*8,angle:limit(Math.atan2(Math.abs(lateral)<.045?0:lateral,forward)*180/Math.PI*.12,-7,7),loft:limit(Math.max(0,velocity[2])*.015,0,.08),spin,position:0,approach:limit(held/1.35,0,1),power};
 }
 export function isBowlingFlat(q){return Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(1-2*(q[0]*q[0]+q[1]*q[1]))>=Math.cos(25*Math.PI/180)}
-// Swing-twist decomposition around the calibrated phone's long (Y) axis.
-// Pitching the arm forward and yawing toward the screen do not create wrist spin.
-export function bowlingWristRoll(q,base){const [x,y,z,w]=q,[X,Y,Z,W]=base,ry=W*y+X*z-Y*w-Z*x,rw=W*w+X*x+Y*y+Z*z;if(Math.hypot(ry,rw)<1e-5)return 0;let a=2*Math.atan2(ry,rw)*180/Math.PI;return (a+540)%360-180}
+// Bank against gravity, rather than quaternion twist: combined yaw and pitch
+// otherwise introduce a false wrist rotation, even with a level wrist.
+export function bowlingWristRoll(q,base){
+ const bank=([x,y,z,w])=>Math.atan2(2*(w*y-x*z),1-2*(x*x+y*y))*180/Math.PI;
+ return ((bank(q)-bank(base)+540)%360)-180;
+}
 // Express motion relative to the phone at press time, independent of television aim.
 export function gestureAcceleration(vector,current,start){
  const rotate=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]};

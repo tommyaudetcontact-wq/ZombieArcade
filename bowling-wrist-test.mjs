@@ -4,10 +4,23 @@ import {bowlingWristRoll,isBowlingFlat,estimateThrow,BowlingGame} from './dist/b
 const flat=orientationQuaternion({alpha:73,beta:0,gamma:0});assert.equal(isBowlingFlat(flat),true);assert.equal(isBowlingFlat(orientationQuaternion({beta:65})),false);
 for(const sign of [-1,1]){const roll=[0,Math.sin(sign*Math.PI/4),0,Math.cos(Math.PI/4)],q=multiply(flat,roll);assert.ok(Math.abs(bowlingWristRoll(q,flat)-sign*90)<1e-8,'wrist roll independent of compass heading');}
 for(const move of [{beta:80},{alpha:75}])assert.ok(Math.abs(bowlingWristRoll(multiply(flat,orientationQuaternion(move)),flat))<1e-8,'pitch and yaw must not add side spin');
+for(const alpha of [0,45,120,250])for(const beta of [-75,-40,0,40,75])for(const gamma of [-60,-25,0,25,60]){
+ const q=orientationQuaternion({alpha,beta,gamma});
+ assert.ok(Math.abs(bowlingWristRoll(q,flat)-gamma)<1e-8,'combined pitch and compass heading must preserve signed wrist bank');
+}
 const samples=(forward,roll)=>Array.from({length:31},(_,i)=>({t:i/60,ax:0,ay:forward,az:0,rx:0,ry:0,rz:0,roll}));
 const straight=estimateThrow(samples(8,0),.5),right=estimateThrow(samples(8,90),.5),left=estimateThrow(samples(8,-90),.5);assert.equal(right.speed,straight.speed);assert.equal(right.angle,straight.angle);assert.ok(right.spin>1);assert.equal(left.spin,-right.spin);assert.ok(estimateThrow(samples(12,0),.5).speed>straight.speed);assert.equal(estimateThrow(samples(0,90),.5),null,'rotating a stationary phone does not launch a ball');
 function curve(spin){const g=new BowlingGame([{id:'a',slot:0}]);g.start('a');g.release('a',{speed:9,angle:0,loft:0,spin,position:0});let prior=0;for(let i=0;i<500&&g.ball?.z<17;i++){g.update(1/120,['a']);prior=g.ball.x}return prior}
 const xr=curve(.3),xl=curve(-.3),xs=curve(0);assert.ok(xr>xs+.025&&xr<.3,'quarter twist produces a mild visible right curve');assert.ok(xl<xs-.025&&xl>-.3);assert.ok(Math.abs(xr+xl)<.01,'left and right curves mirror each other');
+for(const alpha of [35,160,280])for(const beta of [-65,35,70]){
+ const displacement=[];
+ for(const gamma of [-40,40]){
+  const bank=bowlingWristRoll(orientationQuaternion({alpha,beta,gamma}),flat);
+  const v=estimateThrow(samples(8,bank),.5);displacement.push(curve(v.spin));
+ }
+ assert.ok(displacement[0]<0&&displacement[1]>0,'combined gestures must curve to opposite sides on the lane');
+ assert.ok(Math.abs(displacement[0]+displacement[1])<.01,'combined gestures produce mirrored ball paths');
+}
 const fromDegrees=degrees=>estimateThrow(samples(8,degrees),.5);
 const lastInstant=samples(8,0);lastInstant.at(-1).roll=90;assert.equal(estimateThrow(lastInstant,.5).spin,fromDegrees(90).spin,'last angle wins even when wrist turns only at release');
 assert.ok(fromDegrees(45).spin>fromDegrees(30).spin&&fromDegrees(90).spin>fromDegrees(45).spin,'strong twists keep increasing instead of saturating at a mild hook');
