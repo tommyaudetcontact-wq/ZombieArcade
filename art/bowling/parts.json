@@ -1,0 +1,18 @@
+{
+  "model": "tenpin",
+  "parts": [
+    {
+      "name": "body-assembly"
+    },
+    {
+      "name": "lower-collar"
+    },
+    {
+      "name": "upper-collar"
+    },
+    {
+      "name": "bearing-base"
+    }
+  ],
+  "unnamedMeshes": 0
+}

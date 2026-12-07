@@ -1,0 +1,1 @@
+No geometry or texture edit for this pass: the source shows clean uniform lacquer. The material-pass browser capture is reused explicitly to verify absence of invented grain/relief; two color boundaries remain crisp.

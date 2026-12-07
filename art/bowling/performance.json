@@ -1,0 +1,10 @@
+{
+  "runtime": "desktop in-app browser",
+  "frameMs": 16.7,
+  "drawCalls": 101,
+  "trianglesBefore39BoardAdjustment": 59523,
+  "architectureCallsBeforeBatching": 213,
+  "pixelRatioCap": 1.5,
+  "mobilePhysicalDeviceTested": false,
+  "notes": "Same pin surface and four-part hierarchy preserved; peripheral pin LOD reduced to twelve radial segments; architecture combined by material."
+}

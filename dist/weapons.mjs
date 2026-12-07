@@ -6,7 +6,7 @@ export const WEAPONS={
  flame:{name:'Lance-flammes',symbol:'F',interval:.1,damage:1.3,infinite:true,duration:11,color:'#ff813f',radiusX:.12,radiusY:.18},
  shotgun:{name:'Méga shotgun',symbol:'SG',interval:.36,damage:6,infinite:true,duration:13,color:'#e970e8',radiusX:.12,radiusY:.15},
  minigun:{name:'Minigun',symbol:'MG',interval:.06,damage:3,infinite:true,duration:12,color:'#67dfb8'},
- grenade:{name:'Lance-grenades',symbol:'GL',interval:.42,damage:12,infinite:true,duration:11,color:'#ffbc52',radiusX:.3,radiusY:.34}
+ grenade:{name:'Lance-grenades',symbol:'GL',interval:.8,damage:12,infinite:true,duration:11,color:'#ffbc52',radiusX:.3,radiusY:.34}
 };
 export const PICKUPS={...WEAPONS,health:{name:'Trousse de soins',symbol:'+',color:'#6fe3a1',heal:35}};
 export const BONUS_TYPES=[...Object.keys(WEAPONS).filter(k=>k!=='pistol'),'health'];

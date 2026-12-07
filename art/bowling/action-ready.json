@@ -1,0 +1,22 @@
+{
+  "units": "metres",
+  "size": [
+    0.13241463899612427,
+    0.38100001637917014,
+    0.13241463899612427
+  ],
+  "pivot": [
+    0,
+    0.145,
+    0
+  ],
+  "collider": "compound-lathed-profile",
+  "picking": true,
+  "explosionRestores": true,
+  "namedParts": [
+    "body-assembly",
+    "lower-collar",
+    "upper-collar",
+    "bearing-base"
+  ]
+}

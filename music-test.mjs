@@ -16,3 +16,5 @@ music.setPlaying(false);assert.equal(music.element.paused,true,'pause also pause
 music.setEnabled(false);music.setPlaying(true);assert.equal(music.element.paused,true,'master mute wins over gameplay resume');
 music.setVolume(5);assert.equal(music.element.volume,1);music.setVolume(-1);assert.equal(music.element.volume,0);
 console.log('Musique : deux pistes, boucle, volume, pause, activation et arrêt général : OK.');
+
+music.setMode('wizard');assert.equal(music.track,'waltz');music.element.events.ended();assert.equal(music.track,'waltz');music.setMode('bowling');assert.equal(music.track,'bowling');music.element.events.ended();assert.equal(music.track,'bowling');music.setMode('zombie');assert.equal(music.track,'haunted');console.log('Musiques dédiées : valse magique, Deadpan Vamp au bowling et retour à la liste zombie : OK.');

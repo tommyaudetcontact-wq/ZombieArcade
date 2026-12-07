@@ -8,11 +8,12 @@ import * as themes from './dist/themes.mjs';
 import * as ragdoll from './dist/ragdoll.mjs';
 import * as bowling from './dist/bowling.mjs';
 import * as enemies from './dist/enemies.mjs';
+import * as wizards from './dist/wizards.mjs';
 let now=1000,timerId=0;const timers=new Map(),events={},sent=[];
 const classes=()=>({add(){},remove(){},toggle(){},contains(){return false}});
 const elements=new Map();
 function el(id){if(!elements.has(id))elements.set(id,{dataset:{},setAttribute(){},style:{setProperty(){}},classList:classes(),value:'1',textContent:'',disabled:false,addEventListener(type,fn){this[type]=fn},setPointerCapture(){},replaceChildren(){},append(){},getContext(){return {setTransform(){}}}});return elements.get(id)}
-const sandbox={...core,...weapons,...themes,...ragdoll,...bowling,...enemies,console,crypto:webcrypto,sessionStorage:{},performance:{now:()=>now},innerWidth:1200,innerHeight:800,devicePixelRatio:1,isSecureContext:true,URLSearchParams,URL,location:{search:'',href:'https://example.com/game/'},document:{querySelectorAll:()=>[],getElementById:el,body:{dataset:{},classList:classes()},hidden:false,createElement:()=>el(Math.random())},navigator:{vibrate(){}},window:{DeviceOrientationEvent:function(){},DeviceMotionEvent:function(){}},addEventListener:(type,fn)=>events[type]=fn,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(fn){const id=++timerId;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},scenery(){},zombie(){},star(){},blaster(){},assert,sent};
+const sandbox={...core,...weapons,...themes,...ragdoll,...bowling,...enemies,...wizards,console,crypto:webcrypto,sessionStorage:{},performance:{now:()=>now},innerWidth:1200,innerHeight:800,devicePixelRatio:1,isSecureContext:true,URLSearchParams,URL,location:{search:'',href:'https://example.com/game/'},document:{querySelectorAll:()=>[],getElementById:el,body:{dataset:{},classList:classes()},hidden:false,createElement:()=>el(Math.random())},navigator:{vibrate(){}},window:{DeviceOrientationEvent:function(){},DeviceMotionEvent:function(){}},addEventListener:(type,fn)=>events[type]=fn,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(fn){const id=++timerId;timers.set(id,fn);return id},clearInterval(id){timers.delete(id)},scenery(){},zombie(){},star(){},blaster(){},assert,sent};
 sandbox.spriteRagdollJoints=()=>undefined;
 vm.createContext(sandbox);
 const source=fs.readFileSync(new URL('./dist/app.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');

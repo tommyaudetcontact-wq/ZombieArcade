@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from './dist/vendor/three.module.js';
+import {createPinModel} from './dist/bowling-models.mjs';
+const pin=createPinModel(),box=new T.Box3().setFromObject(pin),size=box.getSize(new T.Vector3());assert.ok(size.y>.38&&size.y<.39);assert.ok(size.x>.128&&size.x<.134);assert.equal(pin.children.length,4);assert.ok(pin.children.every(m=>m.isMesh&&m.geometry.attributes.normal.count>0));
+const collar=pin.getObjectByName('upper-collar'),home=collar.position.y;pin.userData.sculptRuntime.explode(1);assert.equal(collar.position.y,home*2);pin.userData.sculptRuntime.explode(0);assert.equal(collar.position.y,home);
+pin.updateMatrixWorld(true);const ray=new T.Raycaster(new T.Vector3(0,0,1),new T.Vector3(0,0,-1));assert.equal(pin.userData.sculptRuntime.pick(ray),'body-assembly');
+fs.mkdirSync('art/bowling',{recursive:true});fs.writeFileSync('art/bowling/parts.json',JSON.stringify({model:'tenpin',parts:pin.children.map(m=>({name:m.name})),unnamedMeshes:0},null,2));
+fs.writeFileSync('art/bowling/action-ready.json',JSON.stringify({units:'metres',size:size.toArray(),pivot:pin.userData.sculptRuntime.pivot,collider:pin.userData.sculptRuntime.collider,picking:true,explosionRestores:true,namedParts:pin.children.map(m=>m.name)},null,2));
+console.log('Modèle de quille : volume, dimensions, normales, quatre pièces, sélection et éclaté réversible : OK.');

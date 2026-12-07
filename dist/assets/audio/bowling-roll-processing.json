@@ -1,0 +1,10 @@
+{
+  "source": "the-ball-is-rolling.mp3",
+  "sha256": "58c783ab30e1afc688c0dfecafc55c46972e2f9ed2f3723f5cdfe2bdbfde43da",
+  "sourceStart": 0.04,
+  "sourceEnd": 2.48,
+  "crossfadeSeconds": 0.08,
+  "loopStart": 0.7599999999999999,
+  "loopEnd": 2.44,
+  "introOnlyOnce": true
+}

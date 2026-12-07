@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "C:\\Users\\recto\\Documents\\Codex\\2026-12-05\\salut-chat-aujourd-hui-j-ai\\work\\ZombieArcade-github\\art\\bowling\\pin-reference.png",
+    "width": 255,
+    "height": 482,
+    "foregroundCoverage": 0.3886,
+    "largestComponentFraction": 1.0,
+    "pHash": 13600495579209181608,
+    "duplicateOfHash": null
+  }
+}

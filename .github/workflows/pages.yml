@@ -33,6 +33,11 @@ jobs:
           node bowling-test.mjs
           node enemies-test.mjs
           node bowling-input-test.mjs
+          node bowling-dimensions-test.mjs
+          node wizards-test.mjs
+          node models-test.mjs
+          node new-modes-input-test.mjs
+          node grenade-audio-test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

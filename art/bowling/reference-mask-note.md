@@ -1,0 +1,1 @@
+Analysis-only polygon isolates the tenpin from its cast ground shadow. Original pixels preserved inside object; original reference retained. No hidden-side evidence inferred from this mask.
