@@ -44,3 +44,7 @@ Trois modes contrôlés localement; connexion de deux manettes via PeerJS, choix
 ## Version 15 — geste et effet au bowling
 
 Le bouton Recalibrer reste disponible pendant les lancers. La référence se prend téléphone parallèle au sol (tolérance de 25 degrés) et reste fixe jusqu’à la prochaine recalibration. L’élan est mesuré dans ce repère, pas par la visée sur la télé. Le roulis est extrait par une décomposition swing/twist du quaternion autour de l’axe longitudinal du téléphone; le pitch de l’élan et le yaw ne donnent pas de faux effet. Un quart de tour produit une courbe bornée, environ 15,5 cm à 17 m dans le test à 9 m/s. La vitesse reste identique pour un même élan avec ou sans torsion.
+
+## Version 16 — risque de courbe excessive
+
+La réponse au roulis devient progressive : zone neutre de 4 degrés, petite correction pour une petite rotation, puis augmentation plus rapide de l’effet. Le plafond serveur passe de ±0,3 à ±1,4; un quart de tour donne désormais ±1,1 au lieu de ±0,3. En test, 15 degrés restent jouables; 90 ou 135 degrés envoient la boule dans la gouttière avant les quilles, des deux côtés. Les murs invisibles continuent de protéger la boule. La puissance et l’angle initial du lancer ne sont pas modifiés.

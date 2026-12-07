@@ -5,10 +5,18 @@ const flat=orientationQuaternion({alpha:73,beta:0,gamma:0});assert.equal(isBowli
 for(const sign of [-1,1]){const roll=[0,Math.sin(sign*Math.PI/4),0,Math.cos(Math.PI/4)],q=multiply(flat,roll);assert.ok(Math.abs(bowlingWristRoll(q,flat)-sign*90)<1e-8,'wrist roll independent of compass heading');}
 for(const move of [{beta:80},{alpha:75}])assert.ok(Math.abs(bowlingWristRoll(multiply(flat,orientationQuaternion(move)),flat))<1e-8,'pitch and yaw must not add side spin');
 const samples=(forward,roll)=>Array.from({length:31},(_,i)=>({t:i/60,ax:0,ay:forward,az:0,rx:0,ry:0,rz:0,roll}));
-const straight=estimateThrow(samples(8,0),.5),right=estimateThrow(samples(8,90),.5),left=estimateThrow(samples(8,-90),.5);assert.equal(right.speed,straight.speed);assert.equal(right.angle,straight.angle);assert.equal(right.spin,.3);assert.equal(left.spin,-.3);assert.ok(estimateThrow(samples(12,0),.5).speed>straight.speed);assert.equal(estimateThrow(samples(0,90),.5),null,'rotating a stationary phone does not launch a ball');
+const straight=estimateThrow(samples(8,0),.5),right=estimateThrow(samples(8,90),.5),left=estimateThrow(samples(8,-90),.5);assert.equal(right.speed,straight.speed);assert.equal(right.angle,straight.angle);assert.ok(right.spin>1);assert.equal(left.spin,-right.spin);assert.ok(estimateThrow(samples(12,0),.5).speed>straight.speed);assert.equal(estimateThrow(samples(0,90),.5),null,'rotating a stationary phone does not launch a ball');
 function curve(spin){const g=new BowlingGame([{id:'a',slot:0}]);g.start('a');g.release('a',{speed:9,angle:0,loft:0,spin,position:0});let prior=0;for(let i=0;i<500&&g.ball?.z<17;i++){g.update(1/120,['a']);prior=g.ball.x}return prior}
 const xr=curve(.3),xl=curve(-.3),xs=curve(0);assert.ok(xr>xs+.025&&xr<.3,'quarter twist produces a mild visible right curve');assert.ok(xl<xs-.025&&xl>-.3);assert.ok(Math.abs(xr+xl)<.01,'left and right curves mirror each other');
-console.log('Bowling : départ à plat, quart de tour du poignet, puissance indépendante et courbe légère gauche/droite : OK. Décalage à 17 m : '+xr.toFixed(3)+' m.');
+const fromDegrees=degrees=>estimateThrow(samples(8,degrees),.5);
+assert.ok(fromDegrees(45).spin>fromDegrees(30).spin&&fromDegrees(90).spin>fromDegrees(45).spin,'strong twists keep increasing instead of saturating at a mild hook');
+assert.ok(fromDegrees(90).spin-fromDegrees(60).spin>fromDegrees(30).spin-fromDegrees(0).spin,'response steepens for excessive rotation');
+function rollDegrees(degrees,bumpers=false,speed=9){const v=fromDegrees(degrees),g=new BowlingGame([{id:'a',slot:0}],{bumpers});g.start('a');g.release('a',{...v,speed});let gutterBeforeImpact=false;for(let i=0;i<1200&&g.state==='rolling';i++){g.update(1/120,['a']);gutterBeforeImpact||=g.physics.gutter&&!g.physics.hit}return {g,gutterBeforeImpact}}
+for(const degrees of [-135,-90,90,135]){const {g,gutterBeforeImpact}=rollDegrees(degrees);assert.equal(gutterBeforeImpact,true,'over-rotation should reach gutter before the pins');assert.equal(g.players[0].frames[0][0],0)}
+for(const speed of [3,6,13.5])assert.equal(rollDegrees(135,false,speed).gutterBeforeImpact,true,'over-turn is risky at every launch speed');
+const mild=rollDegrees(15);assert.equal(mild.gutterBeforeImpact,false);assert.ok(mild.g.players[0].frames[0][0]>0,'small wrist turn remains playable');
+assert.equal(rollDegrees(135,true).g.physics.gutter,false,'invisible walls still protect an over-turn');
+console.log('Bowling : effet progressif, petites torsions jouables, grandes torsions dans la gouttière et protection par murs : OK.');
 
 const {run,events,el,sent,setNow}=await import('./controller-test.mjs');
 setNow(20000);run("selectedMode='bowling';phase='controller';phoneGamePhase='playing';phoneMenu=false;phoneRound={activeId:identity,state:'ready'};sensors=true;bowlCalibrationQ=null;calibrated=false;");

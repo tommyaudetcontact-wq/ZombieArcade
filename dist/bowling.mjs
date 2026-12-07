@@ -1,5 +1,5 @@
 import {BOWLING_DIMENSIONS as D} from './bowling-dimensions.mjs';
-import {BowlingPhysics} from './bowling-physics.mjs?v=15';
+import {BowlingPhysics} from './bowling-physics.mjs?v=16';
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Integrate the entire held gesture. Screen aim and hold duration never charge a throw.
 export function estimateThrow(samples,held){
@@ -15,7 +15,8 @@ export function estimateThrow(samples,held){
  const lateral=velocity[0]+path[0]*.15;
  const power=limit(releaseSpeed/4.5,0,1);
  const rollSamples=samples.filter(s=>Number.isFinite(s.roll)&&samples.at(-1).t-s.t<=.08),roll=rollSamples.length?rollSamples.reduce((n,s)=>n+s.roll,0)/rollSamples.length:twist;
- const spin=Math.abs(roll)<4?0:Math.sign(roll)*limit((Math.abs(roll)-4)/86,0,1)*.3;
+ const twistAmount=Math.max(0,(Math.abs(roll)-4)/86);
+ const spin=Math.sign(roll)*limit(.55*twistAmount+.55*twistAmount*twistAmount,0,1.4);
  return {speed:3+power*8,angle:limit(Math.atan2(Math.abs(lateral)<.045?0:lateral,forward)*180/Math.PI*.12,-7,7),loft:limit(Math.max(0,velocity[2])*.015,0,.08),spin,position:0,approach:limit(held/1.35,0,1),power};
 }
 export function isBowlingFlat(q){return Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(1-2*(q[0]*q[0]+q[1]*q[1]))>=Math.cos(25*Math.PI/180)}
@@ -27,7 +28,7 @@ export function gestureAcceleration(vector,current,start){
  const rotate=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx]};
  const up=rotate(start,[0,1,0]),back=rotate(start,[0,0,-1]);let f=Math.hypot(up[0],up[1])>.25?up:back;const n=Math.hypot(f[0],f[1])||1;f=[f[0]/n,f[1]/n,0];const v=rotate(current,vector);return [v[0]*f[1]-v[1]*f[0],v[0]*f[0]+v[1]*f[1],v[2]];
 }
-export function validateThrow(v){if(!v||!['speed','angle','loft','spin','position'].every(k=>Number.isFinite(v[k])))return null;return {speed:limit(v.speed,3,13.5),angle:limit(v.angle,-20,20),loft:limit(v.loft,0,.08),spin:limit(v.spin,-.3,.3),position:limit(v.position,-.25,.25),approach:limit(Number.isFinite(v.approach)?v.approach:0,0,1)}}
+export function validateThrow(v){if(!v||!['speed','angle','loft','spin','position'].every(k=>Number.isFinite(v[k])))return null;return {speed:limit(v.speed,3,13.5),angle:limit(v.angle,-20,20),loft:limit(v.loft,0,.08),spin:limit(v.spin,-1.4,1.4),position:limit(v.position,-.25,.25),approach:limit(Number.isFinite(v.approach)?v.approach:0,0,1)}}
 export function scoreFrames(frames){const flat=frames.flat(),scores=[];let i=0,total=0;for(let f=0;f<10;f++){let points=null;if(flat[i]===undefined){scores.push(null);continue}if(f===9){const frame=frames[9]||[],done=frame.length===3||(frame.length===2&&frame[0]!==10&&frame[0]+frame[1]<10);if(done)points=frame.reduce((a,b)=>a+b,0)}else if(flat[i]===10){if(flat[i+2]!==undefined)points=10+flat[i+1]+flat[i+2];i++}else{if(flat[i+1]!==undefined){if(flat[i]+flat[i+1]===10){if(flat[i+2]!==undefined)points=10+flat[i+2]}else points=flat[i]+flat[i+1]}i+=2}if(points===null){scores.push(null)}else{total+=points;scores.push(scores.slice(0,f).some(s=>s===null)?null:total)}}return scores}
 export function recordRoll(player,count){const f=player.frames[player.frame];f.push(count);let complete=false,reset=false;if(player.frame<9){complete=count===10||f.length===2;reset=complete}else if(f.length===1)reset=count===10;else if(f.length===2){const bonus=f[0]===10||f[0]+f[1]===10;complete=!bonus;reset=bonus&&(f[0]!==10||f[1]===10)}else complete=true;if(complete){player.frame++;player.finished=player.frame>=10}return {complete,reset:reset||complete}}
 function rack(){const pins=[];for(let row=0;row<4;row++)for(let j=0;j<=row;j++)pins.push({x:(j-row/2)*D.pinSpacing,z:D.headPinDistance+row*D.pinSpacing*Math.sqrt(3)/2,vx:0,vz:0,fallen:false,tilt:0,angle:0});return pins}
