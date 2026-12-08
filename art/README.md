@@ -54,3 +54,15 @@ La réponse au roulis devient progressive : zone neutre de 4 degrés, petite cor
 La télé conserve les choix et les validations Prêt du lobby et les transfère au tournoi. Le téléphone conserve les intentions non acquittées pendant une reconnexion; une page rechargée reprend son siège avant de fermer l’ancien canal. Les messages/erreurs du canal remplacé sont ignorés. Trois reprises automatiques bornées et un bouton Reconnecter visible sont prévus. Test manuel navigateur : deux manettes choisissent Eldora et Orion avant le départ; la première est rechargée, reprend J1 et Eldora, J2 conserve Orion; le départ affiche ces deux personnages prêts.
 
 Le bowling prend désormais l’angle final exact, relu au pointerup, y compris si le dernier événement d’orientation arrive après le dernier événement de mouvement. La boule passe à 7,2 kg et les quilles à 1,2 kg, avec un amortissement réduit pour une réaction arcade plus vive; leurs dimensions et la gravité restent identiques.
+# Bowling v23 : basculement des quilles
+
+Référence : [manuel USBC, novembre 2026, page 20](https://images.bowl.com/bowl/media/assets/usbc/equipment%20specs/es_manual.pdf#page=20).
+Le rayon de giration transversal au carré cible est de 13,90 pouces carrés,
+soit 0,008967724 m². L'inertie de basculement est désormais masse × cette valeur,
+au lieu de l'approximation par une boîte pleine de Cannon. La masse arcade de
+1,2 kg et le centre de masse à 0,145 m sont conservés; ce dernier est dans la
+plage USBC de 5,625 à 5,937 pouces. Il ne s'agit pas d'une simulation certifiée.
+La résistance à la torsion de la base utilise le couple de frottement d'un
+disque de contact : (2/3) × coefficient × masse × gravité × rayon de base.
+Les tests couvrent les impacts décentrés des deux côtés, le basculement visible
+et les quilles qui restent debout lorsqu'elles ne reçoivent aucun choc.

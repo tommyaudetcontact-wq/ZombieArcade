@@ -37,6 +37,7 @@ jobs:
           node bowling-wrist-test.mjs
           node bowling-impact-test.mjs
           node bowling-refinements-test.mjs
+          node bowling-pin-inertia-test.mjs
           node bowling-dimensions-test.mjs
           node wizards-test.mjs
           node wizard-solo-test.mjs

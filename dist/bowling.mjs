@@ -1,5 +1,5 @@
 import {BOWLING_DIMENSIONS as D} from './bowling-dimensions.mjs';
-import {BowlingPhysics} from './bowling-physics.mjs?v=21';
+import {BowlingPhysics} from './bowling-physics.mjs?v=23';
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Integrate the entire held gesture. Screen aim and hold duration never charge a throw.
 export function estimateThrow(samples,held){
