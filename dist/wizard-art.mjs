@@ -12,6 +12,9 @@ export class WizardView{
   for(const x of [.17,.83]){c.save();c.translate(W*x,floor);c.scale(1,.25);c.strokeStyle='#b8a3ff50';c.lineWidth=2;c.beginPath();c.arc(0,0,H*.17,0,7);c.stroke();c.rotate(t*.1);for(let i=0;i<7;i++){c.rotate(Math.PI*2/7);c.fillStyle='#c2b5ff70';c.fillRect(H*.145,-3,8,6)}c.restore()}
  }
  draw(c,W,H,game,t,dt){
+  // Each tournament restarts its impact counter. Reset the retained view too,
+  // including any corpse left over when replay is requested immediately.
+  if(this.game!==game){this.game=game;this.serial=0;this.corpse=null}
   const danger=game?Math.abs(game.balance-.5)*2:0,shake=game?.state==='duel'?Math.max(0,danger-.35)*5:0;
   c.save();c.translate(Math.sin(t*29)*shake,Math.cos(t*23)*shake*.5);this.background(c,W,H,t);if(!game?.pair?.[1]){c.restore();return}
   const [left,right]=game.pair,casting=['duel','countdown'].includes(game.state),size=Math.min(H*.255,W*.21),y=H*.86-(.97-.2)*2.2*size,winnerSide=game.balance>.5?0:1,winning=WIZARDS[game.pair[winnerSide].character].color;

@@ -40,6 +40,7 @@ jobs:
           node bowling-dimensions-test.mjs
           node wizards-test.mjs
           node wizard-solo-test.mjs
+          node wizard-ragdoll-replay-test.mjs
           node wizard-network-test.mjs
           node models-test.mjs
           node new-modes-input-test.mjs
