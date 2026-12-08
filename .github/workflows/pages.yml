@@ -36,8 +36,10 @@ jobs:
           node bowling-screen-direction-test.mjs
           node bowling-wrist-test.mjs
           node bowling-impact-test.mjs
+          node bowling-refinements-test.mjs
           node bowling-dimensions-test.mjs
           node wizards-test.mjs
+          node wizard-solo-test.mjs
           node wizard-network-test.mjs
           node models-test.mjs
           node new-modes-input-test.mjs

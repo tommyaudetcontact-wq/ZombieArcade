@@ -24,7 +24,7 @@ for(const alpha of [35,160,280])for(const beta of [-65,35,70]){
 const fromDegrees=degrees=>estimateThrow(samples(8,degrees),.5);
 const lastInstant=samples(8,0);lastInstant.at(-1).roll=90;assert.equal(estimateThrow(lastInstant,.5).spin,fromDegrees(90).spin,'last angle wins even when wrist turns only at release');
 assert.ok(fromDegrees(45).spin>fromDegrees(30).spin&&fromDegrees(90).spin>fromDegrees(45).spin,'strong twists keep increasing instead of saturating at a mild hook');
-assert.ok(fromDegrees(90).spin-fromDegrees(60).spin>fromDegrees(30).spin-fromDegrees(0).spin,'response steepens for excessive rotation');
+assert.ok(Math.abs(curve(fromDegrees(45).spin))>.35,'45 degrees already brings the ball near the gutter');
 function rollDegrees(degrees,bumpers=false,speed=9){const v=fromDegrees(degrees),g=new BowlingGame([{id:'a',slot:0}],{bumpers});g.start('a');g.release('a',{...v,speed});let gutterBeforeImpact=false;for(let i=0;i<1200&&g.state==='rolling';i++){g.update(1/120,['a']);gutterBeforeImpact||=g.physics.gutter&&!g.physics.hit}return {g,gutterBeforeImpact}}
 for(const degrees of [-135,-90,90,135]){const {g,gutterBeforeImpact}=rollDegrees(degrees);assert.equal(gutterBeforeImpact,true,'over-rotation should reach gutter before the pins');assert.equal(g.players[0].frames[0][0],0)}
 for(const speed of [3,6,13.5])assert.equal(rollDegrees(135,false,speed).gutterBeforeImpact,true,'over-turn is risky at every launch speed');

@@ -1,18 +1,26 @@
 import * as C from './vendor/cannon-es.js';
 import {BOWLING_DIMENSIONS as D} from './bowling-dimensions.mjs';
 export const BOWLING_BODY_MASS=Object.freeze({ball:7.2,pin:1.2});
+class BowlingSolver extends C.GSSolver{
+ solve(dt,world){
+  // Cannon bounds friction impulses using force values. Convert to per-step
+  // impulses so the 120 Hz simulation does not make touching objects stick.
+  for(const e of world.frictionEquations){e.minForce*=dt;e.maxForce*=dt}
+  return super.solve(dt,world);
+ }
+}
 // Metres, kilograms, seconds. Convex stacked sections approximate a regulation tenpin.
 export class BowlingPhysics{
  constructor(pins,input,bumpers=false){
   this.bumpers=bumpers;
   this.world=new C.World({gravity:new C.Vec3(0,-9.81,0),allowSleep:true});
-  this.world.broadphase=new C.SAPBroadphase(this.world);this.world.solver.iterations=16;this.world.solver.tolerance=1e-7;
+  this.world.broadphase=new C.SAPBroadphase(this.world);this.world.solver=new BowlingSolver();this.world.solver.iterations=16;this.world.solver.tolerance=1e-7;
   const lane=new C.Material('lane'),pin=new C.Material('pin'),ball=new C.Material('ball');
-  for(const [a,b,friction,restitution]of [[lane,pin,.19,.12],[pin,pin,.15,.28],[ball,pin,.12,.32],[lane,ball,.035,.08]])this.world.addContactMaterial(new C.ContactMaterial(a,b,{friction,restitution,contactEquationStiffness:1e7,contactEquationRelaxation:4}));
+  for(const [a,b,friction,restitution]of [[lane,pin,.15,.12],[pin,pin,.12,.32],[ball,pin,.06,.32],[lane,ball,.035,.08]])this.world.addContactMaterial(new C.ContactMaterial(a,b,{friction,restitution,contactEquationStiffness:1e7,contactEquationRelaxation:4}));
   const floor=new C.Body({mass:0,material:lane});floor.addShape(new C.Plane());floor.quaternion.setFromEuler(-Math.PI/2,0,0);floor.updateAABB();this.world.addBody(floor);
   // Gutters are lower channels with side walls; a gutter ball cannot re-enter the deck.
-  this.pins=pins.map(p=>{const b=new C.Body({mass:BOWLING_BODY_MASS.pin,material:pin,linearDamping:.12,angularDamping:.16,sleepSpeedLimit:.055,sleepTimeLimit:.65});
-   const sections=[[.035,.05,.04,.022],[.05,.061,.07,.075],[.061,.049,.08,.15],[.049,.021,.085,.2325],[.021,.025,.065,.3075]];
+  this.pins=pins.map(p=>{const b=new C.Body({mass:BOWLING_BODY_MASS.pin,material:pin,linearDamping:.10,angularDamping:.12,sleepSpeedLimit:.055,sleepTimeLimit:.65});
+   const sections=[[.0254,.05,.04,.022],[.05,.061,.07,.075],[.061,.049,.08,.15],[.049,.021,.085,.2325],[.021,.025,.065,.3075]];
    for(const [r0,r1,h,y]of sections)b.addShape(new C.Cylinder(r1,r0,h,10),new C.Vec3(0,y-.145,0));
    b.addShape(new C.Sphere(.025),new C.Vec3(0,.352-.145,0));b.position.set(p.x,p.fallen?.065:.146,p.z);
    if(p.fallen)b.quaternion.setFromEuler(Math.PI/2,0,p.angle||0);this.world.addBody(b);return b;});

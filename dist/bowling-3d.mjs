@@ -42,7 +42,7 @@ export class BowlingView{
  render(game,W,H,time,dt){
   if(this.lost)return false;if(this.width!==W||this.height!==H){this.width=W;this.height=H;this.renderer.setSize(W,H,false);this.camera.aspect=W/H;this.camera.fov=W/H<.9?62:48;this.camera.updateProjectionMatrix()}
   const fallback=Array.from({length:10},(_,i)=>{const row=i<1?0:i<3?1:i<6?2:3,j=i-[0,1,3,6][row];return {x:(j-row/2)*.305,z:18.288+row*.264,y:.145}}),pins=game?.pins||fallback;
-  for(let i=0;i<10;i++){const p=pins[i],m=this.pins[i];m.visible=!!p;if(!p)continue;m.position.set(p.x,p.y??.145,p.z);if(p.q)m.quaternion.fromArray(p.q);else{m.rotation.set(0,0,0);if(p.fallen)m.rotation.set(p.tilt||Math.PI/2,0,p.angle||0)}const shadow=this.pinShadows[i];shadow.position.set(p.x,.003,p.z);shadow.scale.set(p.fallen?1.7:1,1,1)}
+  for(let i=0;i<10;i++){const p=pins[i],m=this.pins[i];m.visible=!!p;this.pinShadows[i].visible=!!p;if(!p)continue;m.position.set(p.x,p.y??.145,p.z);if(p.q)m.quaternion.fromArray(p.q);else{m.rotation.set(0,0,0);if(p.fallen)m.rotation.set(p.tilt||Math.PI/2,0,p.angle||0)}const shadow=this.pinShadows[i];shadow.position.set(p.x,.003,p.z);shadow.scale.set(p.fallen?1.7:1,1,1)}
   const b=game?.ball,held=game?.state==='approach',pose=game?.swing||{side:0,forward:0,lift:0,tilt:0};
   this.ball.visible=!!b||!game||['ready','approach'].includes(game.state);
   if(b){this.ball.position.set(b.x,b.y,b.z);if(b.q)this.ball.quaternion.fromArray(b.q);else if(this.lastBall){const dx=b.x-this.lastBall.x,dz=b.z-this.lastBall.z,d=Math.hypot(dx,dz);if(d){this.qAxis.set(dz,0,-dx).normalize();this.qDelta.setFromAxisAngle(this.qAxis,d/.108);this.ball.quaternion.premultiply(this.qDelta)}}this.lastBall={x:b.x,z:b.z};}
